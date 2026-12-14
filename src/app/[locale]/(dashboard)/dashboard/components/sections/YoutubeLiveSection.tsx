@@ -41,14 +41,32 @@ const YoutubeLiveSection = () => {
         return () => { cancelled = true; };
     }, []);
 
-    // live dots for the whole strip, refreshed every few minutes (the server caches each answer for a minute)
+    // live dots for the whole strip, refreshed every few minutes (the server caches each answer for a minute).
+    // Paused while the tab is hidden, so a tab left open in the background spends no YouTube quota.
     useEffect(() => {
         if (!channels.length) return;
-        const refreshAll = () => channels.forEach((c) =>
-            fetchLive(c._id).then((s) => setLive((prev) => ({ ...prev, [c._id]: s }))));
-        refreshAll();
-        const id = setInterval(refreshAll, LIVE_REFRESH_MS);
-        return () => clearInterval(id);
+        let timer: ReturnType<typeof setInterval> | undefined;
+        let lastRefresh = 0;
+        const refreshAll = () => {
+            lastRefresh = Date.now();
+            channels.forEach((c) =>
+                fetchLive(c._id).then((s) => setLive((prev) => ({ ...prev, [c._id]: s }))));
+        };
+        const stop = () => { clearInterval(timer); timer = undefined; };
+        const start = () => {
+            if (timer) return;
+            // back after a long while: refresh at once; back after a moment: wait for the next tick
+            if (Date.now() - lastRefresh >= LIVE_REFRESH_MS) refreshAll();
+            timer = setInterval(refreshAll, LIVE_REFRESH_MS);
+        };
+        const onVisibility = () => (document.hidden ? stop() : start());
+
+        if (!document.hidden) start();
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            stop();
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
     }, [channels]);
 
     const checkSelected = useCallback(async (id: string) => {
