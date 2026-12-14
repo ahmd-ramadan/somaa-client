@@ -31,7 +31,11 @@ const safeAgo = (date: string, locale: string) => {
     }
 };
 
-const AnalysisCard = ({ analysis: a }: { analysis: IAnalysis }) => {
+/** Only real web links become clickable. */
+const postUrl = (url?: string) => (url && /^https?:\/\//i.test(url) ? url : null);
+
+/** `copy` marks the duplicate set that only exists to make the loop seamless: kept out of the tab order. */
+const AnalysisCard = ({ analysis: a, copy = false }: { analysis: IAnalysis; copy?: boolean }) => {
     const t = useTranslations("DashboardPage");
     const locale = useLocale();
     const [avatarFailed, setAvatarFailed] = useState(false);
@@ -53,9 +57,11 @@ const AnalysisCard = ({ analysis: a }: { analysis: IAnalysis }) => {
         { Icon: BarChart, value: s?.appearance },
     ];
 
-    return (
+    const href = postUrl(a.url);
+
+    const card = (
         <article
-            className="flex flex-col gap-1 rounded-md border border-gray-700/40 bg-gray-800/50 px-2 py-1.5"
+            className={`flex flex-col gap-1 rounded-md border border-gray-700/40 bg-gray-800/50 px-2 py-1.5 ${href ? "transition-colors group-hover:border-gray-500/70 group-hover:bg-gray-700/60" : ""}`}
             style={{ borderInlineStartColor: color, borderInlineStartWidth: 3 }}
         >
             <div className="flex items-center gap-2">
@@ -105,6 +111,20 @@ const AnalysisCard = ({ analysis: a }: { analysis: IAnalysis }) => {
                 ))}
             </div>
         </article>
+    );
+
+    if (!href) return card;
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t("openPost")}
+            tabIndex={copy ? -1 : undefined}
+            className="group block cursor-pointer rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+        >
+            {card}
+        </a>
     );
 };
 
@@ -178,7 +198,7 @@ const AnalysisTicker = ({ title, icon, items, limit = 30, className = "" }: IAna
                         {animated &&
                             shown.map((a, i) => (
                                 <div key={`${a._id ?? i}-b`} className="ticker-dup pb-1.5" aria-hidden>
-                                    <AnalysisCard analysis={a} />
+                                    <AnalysisCard analysis={a} copy />
                                 </div>
                             ))}
                     </div>

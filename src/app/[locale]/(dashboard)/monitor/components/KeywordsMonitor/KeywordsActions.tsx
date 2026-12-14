@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CheckCircle } from 'lucide-react';
 import type { FollowedKeyword } from './types';
+import { KSA_TZ } from '@/utils/ksaTime';
 
 interface KeywordsActionsProps {
   query: string;
@@ -61,11 +62,11 @@ export default function KeywordsActions({
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-600">{t('lastUpdate')}</span>
-                <span className="font-medium">{followedKeyword.lastUpdate.toLocaleString()}</span>
+                <span className="font-medium">{followedKeyword.lastUpdate.toLocaleString('en-US', { timeZone: KSA_TZ })}</span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-gray-600">{t('nextUpdate')}</span>
-                <span className="font-medium">{followedKeyword.nextUpdate.toLocaleString()}</span>
+                <span className="font-medium">{followedKeyword.nextUpdate.toLocaleString('en-US', { timeZone: KSA_TZ })}</span>
               </div>
             </div>
           </div>

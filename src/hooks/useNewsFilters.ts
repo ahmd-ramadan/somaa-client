@@ -1,5 +1,6 @@
 import { INews, NewsAdTypesEnum, NewsClassifyEnum, NewsGeographicalClassifyEnum, NewsPressTypesEnum } from "@/interfaces/news.types";
 import { useState } from "react";
+import { ksaDayKey, ksaMonthKey, ksaWeekKey } from '@/utils/ksaTime';
 
 export interface FilterState {
     adType?: NewsAdTypesEnum[];
@@ -90,18 +91,17 @@ export const useNewsFilters = (allNews: INews[]) => {
         let key: string;
         
         if (groupBy.field === 'date' && groupBy.dateUnit) {
+            // calendar days/weeks/months are Saudi ones
             const date = new Date(news.createdAt);
             switch (groupBy.dateUnit) {
                 case 'day':
-                    key = date.toISOString().split('T')[0];
+                    key = ksaDayKey(date);
                     break;
                 case 'week':
-                    const weekStart = new Date(date);
-                    weekStart.setDate(date.getDate() - date.getDay());
-                    key = weekStart.toISOString().split('T')[0];
+                    key = ksaWeekKey(date);
                     break;
                 case 'month':
-                    key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                    key = ksaMonthKey(date);
                     break;
                 default:
                     key = date.toISOString();

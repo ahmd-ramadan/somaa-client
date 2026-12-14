@@ -36,7 +36,7 @@ const GroupingMenu: React.FC<GroupingMenuProps> = ({
         { key: 'addedBy', label: t("addedBy") },
         { key: 'platform', label: t("platform") },
         { key: 'tweetType', label: t("tweetType") },
-        { key: 'isRelated', label: t("postRelationship") },
+        // { key: 'isRelated', label: t("postRelationship") },
         { key: 'publishDate', label: t("publishDate") },
     ];
 

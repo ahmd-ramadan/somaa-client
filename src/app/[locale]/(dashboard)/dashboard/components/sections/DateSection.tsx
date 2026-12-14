@@ -65,7 +65,7 @@ const DateSection = ({
     const busy = isLoading || isSpinning
 
     return (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-gray-900/40 p-2 backdrop-blur-sm">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[#0b1220]/55 backdrop-blur-[3px] p-2">
             <div className="flex items-center justify-between gap-2">
                 <div className="relative h-9 w-36">
                     <Image src="/dash-logo.png" alt="Somaa Logo" fill sizes="144px" className="object-contain" />

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { ksaDayRange } from '@/utils/ksaTime';
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
 import { IAnalysis, PlatformsEnum, AnalysisClassifyEnum } from "@/interfaces/analysis.types";
@@ -13,6 +14,7 @@ import { useSocket } from '@/hooks/useSocket';
 import { useAnalysisFilters } from "@/hooks/useAnalysisFilters";
 import { GroupingState, GroupedAnalysisData, groupingOrderMap } from '../types';
 import React from 'react';
+import { useSearchParams } from 'next/navigation';
 
 const groupingPossibleValues: Record<string, string[]> = {
 //   platform: Object.values(PlatformsEnum),
@@ -52,12 +54,17 @@ export const useAnalysisTable = () => {
     const { isConnected, socket } = useSocket();
     const [error, setError] = useState<string | null>(null);
 
+    /** A range sent from the dashboard (e.g. the peak-activity card): ?publishFrom=ISO&publishTo=ISO */
+    const searchParams = useSearchParams();
+    const linkedRange = React.useMemo(() => {
+        const from = new Date(searchParams.get('publishFrom') || '');
+        const to = new Date(searchParams.get('publishTo') || '');
+        return Number.isFinite(from.getTime()) && Number.isFinite(to.getTime()) && from <= to ? { start: from, end: to } : null;
+    }, [searchParams]);
+
     const initialFilters = React.useMemo(() => {
-        const today = new Date();
-        const startOfDay = new Date(today);
-        startOfDay.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
+        if (linkedRange) return { publishDateRange: linkedRange };
+        const { start: startOfDay, end: endOfDay } = ksaDayRange();
         return {
             publishDateRange: {
                 start: startOfDay,
@@ -74,14 +81,21 @@ export const useAnalysisTable = () => {
         filteredAnalysis
     } = useAnalysisFilters(allAnalysis, initialFilters);
 
+    // A linked range always loads its own data: the store may still hold another range from an earlier visit.
+    useEffect(() => {
+        if (!linkedRange) return;
+        setFilters({ publishDateRange: linkedRange });
+        dispatch(fetchAllAnalysis({
+            publishStartDate: linkedRange.start,
+            publishEndDate: linkedRange.end
+        }));
+    }, [linkedRange, dispatch, setFilters]);
+
     // Fetch data on mount - only once
     useEffect(() => {
-        if (allAnalysisStatus === 'idle') {
-            const start = new Date();
-            const end = new Date();
-            start.setHours(0, 0, 0, 0);
-            end.setHours(23, 59, 59, 999);
-            
+        if (allAnalysisStatus === 'idle' && !linkedRange) {
+            const { start, end } = ksaDayRange();
+
             dispatch(fetchAllAnalysis({
                 publishStartDate: start,
                 publishEndDate: end

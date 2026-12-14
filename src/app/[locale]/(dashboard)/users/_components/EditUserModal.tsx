@@ -39,6 +39,7 @@ const EditUserModal = ({ isOpen, user, isSaving, onClose, onSave }: EditUserModa
             name: user.name || '',
             email: user.email || '',
             phone: user.phone || '',
+            gender: user.gender || '',
             role: toEditableRole(user.role),
             permissions: ((user.permissions || []) as unknown as UserPermissions[]),
         });
@@ -88,6 +89,19 @@ const EditUserModal = ({ isOpen, user, isSaving, onClose, onSave }: EditUserModa
                             onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
                             className="rounded-lg border border-gray-400 px-3 py-1 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <label htmlFor="editGender" className="text-sm font-medium text-gray-700">{t("gender")}</label>
+                        <select
+                            id="editGender"
+                            value={editForm.gender}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, gender: e.target.value as IUserEditForm['gender'] }))}
+                            className="rounded-lg border border-gray-400 px-3 py-1 transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        >
+                            <option value="" disabled>{t("selectGender")}</option>
+                            <option value="male">{t("male")}</option>
+                            <option value="female">{t("female")}</option>
+                        </select>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label htmlFor="editRole" className="text-sm font-medium text-gray-700">{t("role")}</label>

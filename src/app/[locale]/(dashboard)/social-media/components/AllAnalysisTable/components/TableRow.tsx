@@ -10,6 +10,7 @@ import {
     CircleUserRound,
     Copy
 } from 'lucide-react';
+import { ManIcon, WomanIcon } from '@/components/ui/GenderIcons';
 import { showAuthComponentsForAnalysis } from '@/utils/authComponents';
 import { getClassificationColor } from '../utils/tableUtils';
 import { UserRoleTypes } from '@/types';
@@ -173,7 +174,13 @@ const TableRow: React.FC<TableRowProps> = ({
             {/* <td className="px-2 py-1 w-fit">{formattedDate}</td> */}
             <th scope="row" className="px-2 py-1 font-medium text-gray-900">
                 <div className="flex h-full justify-start gap-1 whitespace-nowrap">
-                    <CircleUserRound className='w-4 h-4 text-primary' />
+                    {addedByData?.gender === 'female' ? (
+                        <WomanIcon className='w-4 h-4 shrink-0 text-pink-500' aria-label={locale === 'ar' ? 'أنثى' : 'Female'} />
+                    ) : addedByData?.gender === 'male' ? (
+                        <ManIcon className='w-4 h-4 shrink-0 text-blue-500' aria-label={locale === 'ar' ? 'ذكر' : 'Male'} />
+                    ) : (
+                        <CircleUserRound className='w-4 h-4 shrink-0 text-primary' />
+                    )}
                     <p className="">{addedByData?.name}</p>
                 </div>
             </th>

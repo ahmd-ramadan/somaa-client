@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { RootState } from '@/lib/store';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { useTranslations } from 'next-intl';
@@ -49,7 +49,9 @@ const SocialMediaPage = () => {
                 </div>
                     
                 <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-                    <AllAnalysisTable />
+                    <Suspense fallback={null}>
+                        <AllAnalysisTable />
+                    </Suspense>
                 </div>
             </div>
         </div>

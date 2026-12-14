@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { AnalysisClassifyEnum, IAnalysis } from '@/interfaces/analysis.types';
@@ -26,6 +26,8 @@ export interface MapLocation {
 interface MapComponentProps {
     center: [number, number];
     analyses: IAnalysis[];
+    /** Empty element in the layout where Saudi Arabia should sit on the background globe. */
+    focusRef?: RefObject<HTMLElement>;
 }
 
 const MAP_STYLE = "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=jjuqtnTn5UotbKbLcuyo";
@@ -35,7 +37,25 @@ const SAUDI_BOUNDS: [[number, number], [number, number]] = [
     [55.6667, 28.5], // شمال شرق السعودية (adjusted to exclude Israel)
 ];
 
-const MapComponent = ({ center, analyses }: MapComponentProps) => {
+/** Arabic needs MapLibre's RTL plugin to join letters and lay them out right-to-left. Served from /public. */
+const RTL_PLUGIN_URL = '/mapbox-gl-rtl-text.js';
+const ensureRtlPlugin = () => {
+    if (maplibregl.getRTLTextPluginStatus() !== 'unavailable') return;
+    maplibregl.setRTLTextPlugin(RTL_PLUGIN_URL, false).catch(() => { /* labels fall back to unshaped text */ });
+};
+
+/** Point every text label at the name in the given language, falling back to the default name. */
+const setLabelLanguage = (map: maplibregl.Map, lang: string) => {
+    const field = ['coalesce', ['get', `name:${lang}`], ['get', `name_${lang}`], ['get', 'name']];
+    for (const layer of map.getStyle()?.layers ?? []) {
+        if (layer.type !== 'symbol' || !map.getLayoutProperty(layer.id, 'text-field')) continue;
+        try {
+            map.setLayoutProperty(layer.id, 'text-field', field as any);
+        } catch { /* layer does not accept a data expression */ }
+    }
+};
+
+const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
     const t = useTranslations("DashboardPage")
     const locale = useLocale()
 
@@ -48,17 +68,66 @@ const MapComponent = ({ center, analyses }: MapComponentProps) => {
     useEffect(() => {
         if (!mapContainer.current) return;
         if (mapRef.current) return;
-        mapRef.current = new maplibregl.Map({
+
+        ensureRtlPlugin();
+        const map = new maplibregl.Map({
             container: mapContainer.current,
             style: MAP_STYLE,
-            maxBounds: SAUDI_BOUNDS, // Prevent users from panning/zooming to see Israel
+            center: [center[1], center[0]],
+            zoom: 1.3, // start on the whole globe, then fly into Saudi Arabia
+            attributionControl: false,
         });
+        mapRef.current = map;
 
-        mapRef.current.fitBounds(SAUDI_BOUNDS, { padding: 20, duration: 0 });
+        /** Fit Saudi Arabia inside the focus slot (the gap left for it in the layout). */
+        const fitToSlot = (duration: number) => {
+            const box = mapContainer.current?.getBoundingClientRect();
+            const slot = focusRef?.current?.getBoundingClientRect();
+            let padding: number | { top: number; bottom: number; left: number; right: number } = 40;
+            if (box && slot && slot.width > 80 && slot.height > 80) {
+                const gap = 12;
+                padding = {
+                    top: Math.max(0, slot.top - box.top) + gap,
+                    bottom: Math.max(0, box.bottom - slot.bottom) + gap,
+                    left: Math.max(0, slot.left - box.left) + gap,
+                    right: Math.max(0, box.right - slot.right) + gap,
+                };
+            }
+            try {
+                map.fitBounds(SAUDI_BOUNDS, { padding, duration });
+            } catch {
+                map.fitBounds(SAUDI_BOUNDS, { padding: 20, duration });
+            }
+        };
+
+        map.on('style.load', () => {
+            map.setProjection({ type: 'globe' });
+            setLabelLanguage(map, 'ar');
+            try {
+                map.setSky({ 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] } as any);
+            } catch { /* atmosphere is optional */ }
+        });
+        map.once('load', () => setTimeout(() => fitToSlot(3500), 400));
+
+        // keep Saudi in its slot when the layout changes size
+        let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+        const observer = new ResizeObserver(() => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                map.resize();
+                if (map.loaded()) fitToSlot(600);
+            }, 200);
+        });
+        observer.observe(mapContainer.current);
+        if (focusRef?.current) observer.observe(focusRef.current);
+
         return () => {
-            mapRef.current?.remove();
+            clearTimeout(resizeTimer);
+            observer.disconnect();
+            map.remove();
             mapRef.current = null;
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -163,13 +232,13 @@ const MapComponent = ({ center, analyses }: MapComponentProps) => {
     }, [analyses]);
 
     return (
-        <div className="relative w-full h-full flex-1 overflow-hidden rounded-lg">
-            <div ref={mapContainer} className="absolute inset-0 w-full h-full" />
+        <div className="absolute inset-0 overflow-hidden">
+            <div ref={mapContainer} className="absolute inset-0 h-full w-full" />
             {selectedAnalysis && (
                 <motion.div
-                    className="absolute top-4 left-4 bg-white/90 rounded-lg shadow-lg p-4 z-10 min-w-[250px] max-w-[90vw]"
-                    initial={{ x: -20, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
+                    className="absolute left-1/2 top-1/2 z-30 min-w-[250px] max-w-[90vw] rounded-lg bg-white/90 p-4 shadow-lg"
+                    initial={{ x: "-50%", y: "-50%", scale: 0.95, opacity: 0 }}
+                    animate={{ x: "-50%", y: "-50%", scale: 1, opacity: 1 }}
                     transition={{ delay: 1 * 0.1 }}
                     whileHover={{ scale: 1.02 }}
                 >

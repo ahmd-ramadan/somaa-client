@@ -39,9 +39,9 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                 <th scope="col" className="px-2 py-1 text-start">{t("title")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("sector")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("classify")}</th>
-                <th scope="col" className="px-2 py-1 text-start">{t("adType")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("pressType")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("geoClassify")}</th>
+                <th scope="col" className="px-2 py-1 text-start">{t("adType")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("newspaper")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("createdAt")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("addedBy")}</th>

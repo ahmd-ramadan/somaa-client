@@ -34,6 +34,7 @@ import { useSocket } from '@/hooks/useSocket';
 import { addNewspaper, fetchAllNewspapers } from '@/lib/features/newspaper/newspaperThunks';
 import { UserRoleTypes } from '@/types';
 import { showAddComponentsForSector } from '@/utils/authComponents';
+import { fromKsaWall, toKsaWall } from '@/utils/ksaTime';
 
 interface EditNewsProps {
     news: INews;
@@ -520,9 +521,9 @@ const EditNews = ({ news, onSave, onCancel }: EditNewsProps) => {
                         <input
                             type="datetime-local"
                             className="w-full rounded-lg border border-primary px-2 py-1 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
-                            value={editedNews.createdAt ? new Date(editedNews.createdAt).toISOString().slice(0, 16) : ""}
-                            max={new Date().toISOString().slice(0, 16)}
-                            onChange={e => handleInputChange('createdAt', new Date(e.target.value).toISOString())}
+                            value={toKsaWall(editedNews.createdAt)}
+                            max={toKsaWall(new Date())}
+                            onChange={e => { const d = fromKsaWall(e.target.value); if (d) handleInputChange('createdAt', d.toISOString()); }}
                         />
                     </div>
                     <div className="space-y-1">

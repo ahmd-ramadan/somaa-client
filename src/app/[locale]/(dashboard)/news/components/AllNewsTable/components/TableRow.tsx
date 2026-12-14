@@ -99,9 +99,9 @@ const TableRow: React.FC<TableRowProps> = ({
             </td>
             <td className="px-2 py-1">{sectorData?.name}</td>
             <td className={`px-2 py-1 ${getClassificationColor(classify)}`}>{t(classify)}</td>
-            <td className={`px-2 py-1`}>{t(adType)}</td>
             <td className={`px-2 py-1`}>{t(pressType)}</td>
             <td className={`px-2 py-1`}>{t(geoClassify)}</td>
+            <td className={`px-2 py-1`}>{t(adType)}</td>
             <td className={`px-2 py-1`}>{newspaper}</td>
             <td className="px-2 py-1 w-fit">{formattedDate}</td>
             <th scope="row" className="px-2 py-1 font-medium text-gray-900">

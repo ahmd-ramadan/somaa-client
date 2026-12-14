@@ -2,7 +2,7 @@ export const formatDate = ({
     locale,
     date,
     withTime = false, 
-    timeZone = 'Africa/Cairo'
+    timeZone = 'Asia/Riyadh' // platform reference time (Saudi)
 } : {
     locale: string;
     date: string;
@@ -27,6 +27,7 @@ export const formatDate = ({
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone
     };
 
     const localeMapping: Record<string, string> = {

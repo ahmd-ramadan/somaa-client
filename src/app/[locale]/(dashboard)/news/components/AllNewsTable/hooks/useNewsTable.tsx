@@ -12,6 +12,7 @@ import { useSocket } from '@/hooks/useSocket';
 import { useNewsFilters } from "@/hooks/useNewsFilters";
 import { GroupingState, GroupedNewsData, groupingOrderMap } from '../types';
 import React from 'react';
+import { ksaDayRange } from '@/utils/ksaTime';
 
 const groupingPossibleValues: Record<string, string[]> = {
     // adType: Object.values(NewsAdTypesEnum),
@@ -60,10 +61,7 @@ export const useNewsTable = () => {
     // Fetch data on mount - only once
     useEffect(() => {
         if (allNewsstatus === 'idle') {
-            const start = new Date();
-            const end = new Date();
-            start.setHours(0, 0, 0, 0);
-            end.setHours(23, 59, 59, 999);
+            const { start, end } = ksaDayRange();
 
             dispatch(fetchAllNews({
                 startDate: start,

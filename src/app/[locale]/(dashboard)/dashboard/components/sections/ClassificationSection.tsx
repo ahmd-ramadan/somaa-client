@@ -29,7 +29,7 @@ const ClassificationSection = ({ allAnalysis, allNews }: ClassificationSectionPr
     }, [allAnalysis, allNews]);
 
     return (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-gray-900/40 p-2 backdrop-blur-sm">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[#0b1220]/55 backdrop-blur-[3px] p-2">
             <div className="grid grid-cols-3 gap-1.5">
                 {ORDER.map(({ key, Icon }) => {
                     const color = SENTIMENT_COLOR[key];
@@ -43,19 +43,24 @@ const ClassificationSection = ({ allAnalysis, allNews }: ClassificationSectionPr
                             <div 
                                 className="flex w-full justify-between gap-.5"
                             >
-                                <Icon className="h-6 w-6 shrink-0" style={{ color }} />
-                                <span className="text-sm font-semibold tabular-nums text-white">
-                                    {counts[key].toLocaleString()}
-                                </span>
+                               <Icon className="h-6 w-6 shrink-0" style={{ color }} />
+                               <div className="flex flex-col items-end gap-0.5">
+                                    <span className="text-[8px] tabular-nums text-white">
+                                        {counts[key].toLocaleString()}
+                                    </span>
+                                    <span className="truncate text-[8px]" style={{ color }}>
+                                        {pct}%   
+                                    </span>
+                               </div>
                             </div>
-                            <div className="flex w-full justify-between leading-tight">     
+                            {/* <div className="flex w-full justify-between leading-tight">     
                                 <span className="truncate text-[8px]" style={{ color }}>
                                     {t(key)}
                                 </span>
                                 <span className="truncate text-[8px]" style={{ color }}>
                                     {pct}%   
                                 </span>
-                            </div>
+                            </div> */}
                         </div>
                     );
                 })}

@@ -29,6 +29,7 @@ const LABELS = {
         netSentiment: "صافي المشاعر",
         topPlatform: "أعلى منصة",
         peakTime: "ذروة النشاط",
+        openPeak: "عرض رصد الذروة في صفحة التواصل الاجتماعي",
         activityOverTime: "النشاط عبر الوقت",
         platformShare: "توزيع المنصات",
         topPublishers: "أكثر الناشرين تأثيراً",
@@ -44,6 +45,7 @@ const LABELS = {
         netSentiment: "Net sentiment",
         topPlatform: "Top platform",
         peakTime: "Peak activity",
+        openPeak: "Show the peak's posts on the social media page",
         activityOverTime: "Activity over time",
         platformShare: "Platform share",
         topPublishers: "Most influential publishers",
@@ -66,6 +68,8 @@ export const useLabels = () => LABELS[useLocale() === "ar" ? "ar" : "en"];
 
 export interface ITimelineBucket {
     ts: number;
+    /** last millisecond of the bucket (inclusive) */
+    end: number;
     label: string; // axis label (always includes the date)
     full: string; // tooltip label
     positive: number;
@@ -211,6 +215,7 @@ const buildTimeline = (
     for (let ts = start; ts <= end; ts += step) {
         buckets.set(ts, {
             ts,
+            end: ts + step - 1,
             label: axisFmt.format(ts),
             full: fullFmt.format(ts),
             positive: 0,

@@ -1,4 +1,5 @@
 import { AnalysisClassifyEnum, ContentTypesEnum, IAnalysis, PlatformsEnum, TweetTypesEnum } from "@/interfaces/analysis.types";
+import { ksaDayKey } from '@/utils/ksaTime';
 
 export type GroupSortOrder = 'normal' | 'asc' | 'desc';
 
@@ -44,5 +45,5 @@ export const groupingOrderMap: GroupingOrderMap = {
     contentType: { key: 'contentType', getValue: (item: IAnalysis) => item.content?.type },
     tweetType: { key: 'tweetType', getValue: (item: IAnalysis) => item.tweetType },
     isRelated: { key: 'isRelated', getValue: (item: IAnalysis) => item.isRelated === true ? 'internal' : 'external' },
-    publishDate: { key: 'publishDate', getValue: (item: IAnalysis) => item.publishDate ? new Date(item.publishDate).toISOString().split('T')[0] : 'No Date' }
+    publishDate: { key: 'publishDate', getValue: (item: IAnalysis) => item.publishDate ? ksaDayKey(item.publishDate) : 'No Date' }
 }; 

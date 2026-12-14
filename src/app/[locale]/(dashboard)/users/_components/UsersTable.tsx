@@ -90,6 +90,7 @@ const UsersTable = ({ users, onlineUsers }: UsersTableProps) => {
                     name: form.name.trim(),
                     email: form.email.trim(),
                     phone: form.phone,
+                    ...(form.gender ? { gender: form.gender } : {}),
                     role: form.role,
                     permissions: form.role === 'user' || form.role === 'super_admin' ? [] : form.permissions,
                 },

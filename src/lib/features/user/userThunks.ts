@@ -108,7 +108,7 @@ export const createNewUserRole = createAsyncThunk(
 // update user data (name, email, phone, role, permissions)
 export const updateRoleUser = createAsyncThunk(
     'userSlice/updateRoleUser',
-    async ({ token, data }: { token: string; data: { userId: string; name?: string; email?: string; phone?: string; role?: 'user' | 'moderator' | 'monitor' | 'admin' | 'super_admin'; permissions?: UserPermissions[] } }) => {
+    async ({ token, data }: { token: string; data: { userId: string; name?: string; email?: string; phone?: string; gender?: 'male' | 'female'; role?: 'user' | 'moderator' | 'monitor' | 'admin' | 'super_admin'; permissions?: UserPermissions[] } }) => {
         const response = await putData<IUser>({
             endpoint: `/user/role/user`,
             token,

@@ -13,16 +13,20 @@ export interface ICreateRoleUserQuery {
     name: string;
     email: string;
     phone?: string;
+    gender?: 'male' | 'female';
     password: string;
     role: 'user' | 'moderator' | 'monitor' | 'admin' | 'super_admin';
     permissions: UserPermissions[];
 }
+
+export type UserGender = 'male' | 'female';
 
 export interface IUser {
     _id: string;
     name: string;
     email: string;
     phone: string;
+    gender?: UserGender;
     role: UserRoleTypes;
     permissions: IAdminPermissions[];
     isDeleted: boolean;

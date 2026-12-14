@@ -31,6 +31,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import Modal from '@/components/ui/Modal';
 import ViewResult from './ViewResultModal';
+import { KSA_TZ } from '@/utils/ksaTime';
 
 interface ResultsTableViewProps {
   results: IMonitorResult[];
@@ -101,7 +102,8 @@ export default function ResultsTableView({
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: KSA_TZ
     });
   };
 

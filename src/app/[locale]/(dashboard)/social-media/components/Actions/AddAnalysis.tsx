@@ -29,6 +29,7 @@ import { ApiResponse } from "@/utils/apiService";
 import { useSocket } from "@/hooks/useSocket";
 import { showAddComponentsForSector } from "@/utils/authComponents";
 import { UserRoleTypes } from "@/types";
+import { fromKsaWall } from '@/utils/ksaTime';
 
 // Add platform detection function
 const detectPlatformFromUrl = (url: string): PlatformsEnum | null => {
@@ -336,7 +337,8 @@ const AddAnalysis = () => {
                     views: Number(data.views) || 0,
                     appearance: Number(data.appearance) || 0,
                 };
-                if (data.publishDate) formData.publishDate = data.publishDate;
+                // the input is Saudi wall-clock time
+                if (data.publishDate) formData.publishDate = fromKsaWall(data.publishDate)?.toISOString();
             }
             
             const action = await dispatch(addAnalysis({ 
@@ -833,7 +835,7 @@ const AddAnalysis = () => {
                             {t("publishDate")}
                         </label>
                         <input
-                            type="date"
+                            type="datetime-local"
                             id="publishDate"
                             {...register("publishDate")}
                             className="rounded-lg border border-gray-400 px-3 py-1 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"

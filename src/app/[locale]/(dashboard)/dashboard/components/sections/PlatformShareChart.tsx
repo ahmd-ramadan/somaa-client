@@ -16,16 +16,16 @@ const PlatformShareChart = ({ insights }: { insights: IDashboardInsights }) => {
             {platforms.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-xs text-gray-400">—</div>
             ) : (
-                <div className="flex h-full max-h-full flex-col items-center gap-3">
-                    <div className="relative h-[130px] w-[130px] shrink-0">
+                <div className="flex h-full max-h-full min-h-0  items-center gap-2">
+                    <div className="relative h-[110px] w-[110px] shrink-0">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
                                     data={platforms}
                                     dataKey="count"
                                     nameKey="platform"
-                                    innerRadius={36}
-                                    outerRadius={56}
+                                    innerRadius={32}
+                                    outerRadius={50}
                                     paddingAngle={2}
                                     stroke="none"
                                     isAnimationActive={false}
@@ -45,8 +45,8 @@ const PlatformShareChart = ({ insights }: { insights: IDashboardInsights }) => {
                         {platforms.map((p) => {
                             const pct = analysisCount ? Math.round((p.count / analysisCount) * 100) : 0;
                             return (
-                                <li key={p.platform} className="flex min-h-[16px] flex-col justify-center gap-0.5 text-xs">
-                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <li key={p.platform} className="flex min-h-[16px] flex-col justify-center text-[10px]">
+                                    <div className="flex items-center justify-between gap-2 text-[10px]">
                                         <span className="flex min-w-0 items-center gap-1.5 text-gray-200">
                                             <span className="h-1 w-1 shrink-0 rounded-full" style={{ background: colorOf(p.platform as string) }} />
                                             <span className="truncate">{getPlatformName(p.platform)}</span>
@@ -55,7 +55,7 @@ const PlatformShareChart = ({ insights }: { insights: IDashboardInsights }) => {
                                             {p.count.toLocaleString()} · {pct}%
                                         </span>
                                     </div>
-                                    <div className="h-1 overflow-hidden rounded-full bg-gray-700/40">
+                                    <div className="h-0.5 overflow-hidden rounded-full bg-gray-700/40">
                                         <div
                                             className="h-full rounded-full transition-all duration-500"
                                             style={{ width: `${pct}%`, background: colorOf(p.platform as string) }}

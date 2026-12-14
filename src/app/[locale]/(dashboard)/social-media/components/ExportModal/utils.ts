@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { formatKsaDateTime } from '@/utils/ksaTime';
 import { IAnalysis } from "@/interfaces/analysis.types";
 import { ContentTypesEnum, TweetTypesEnum } from "@/interfaces/analysis.types";
 import { Column, Template, SortOrder, ExportStats, ExportData } from './types';
@@ -33,9 +34,9 @@ export const getCellValue = (item: IAnalysis, columnId: string, t: (key: string)
             return (item.statistics.reactions + 
                    item.statistics.comments + item.statistics.shares + item.statistics.views + item.statistics.appearance);
         case 'publishDate':
-            return item.publishDate ? new Date(item.publishDate).toLocaleString() : '';
+            return formatKsaDateTime(item.publishDate);
         case 'createdAt':
-            return new Date(item.createdAt).toLocaleString();
+            return formatKsaDateTime(item.createdAt);
         case 'addedBy':
             return item.addedByData?.name || '';
         case 'tweetType':
@@ -140,42 +141,29 @@ export const calculateColumnWidths = (data: IAnalysis[], selectedColumns: Column
     });
 };
 
-export const applyExcelStyles = (worksheet: ExcelJS.Worksheet, statsStartRow: number, statsDataLength: number, locale: string = 'en', t: (key: string) => string) => {
-    const isRTL = locale === 'ar';
-    const numberColumnIds = ['reactions', 'comments', 'shares', 'views', 'appearance', 'total', 'totalPosts', 'totalStatistics', 'totalReactions', 'totalComments', 'totalShares', 'totalViews', 'totalAppearance'];
-    const currentHeaderValues = numberColumnIds.map(id => t(id))
-    // Style all cells (headers, data, stats, including empty)
-    worksheet.eachRow((row: ExcelJS.Row, rowNumber: number) => {
-        row.eachCell((cell: ExcelJS.Cell, colNumber: number) => {
-            // Header row
-            if (rowNumber === 1) {
-                cell.font = { bold: true };
-                cell.alignment = { horizontal: isRTL ? 'right' : 'left', vertical: 'middle' };
-            } else if (rowNumber >= statsStartRow + 1 && colNumber <= 2) {
-                // Statistics table
-                cell.font = { italic: rowNumber === statsStartRow + 1 };
-                cell.alignment = { horizontal: isRTL ? 'right' : 'left', vertical: 'middle' };
-            } else {
-                // Data rows
-                cell.alignment = { horizontal: isRTL ? 'right' : 'left', vertical: 'middle' };
-            }
-            // Apply number format if this column is numeric
-            const header = worksheet?.getRow(1)?.getCell(colNumber)?.value as any;
-            // console.log(header, cell.value, currentHeaderValues.includes(cell?.value as string))
-            if (currentHeaderValues.includes(header)) {
-              cell.numFmt = '#,##0';
-            }
-            
-            // Apply text wrapping for URL columns
-            if (header === t('url')) {
-                cell.alignment = { 
-                    ...cell.alignment, 
-                    wrapText: true,
-                    vertical: 'top'
-                };
-            }
-        });
-    });
+/* ---------- Excel look ---------- */
+
+const BRAND = 'FF07555C';        // --color-primary
+const BRAND_LIGHT = 'FFE6F0F1';  // light tint of the primary
+const ACCENT = 'FFC7B79E';       // --color-secondary
+const ZEBRA = 'FFF7FAFA';
+const BORDER = 'FFD4DEE0';
+const NUMBER_FORMAT = '#,##0';
+const NUMBER_COLUMN_IDS = ['reactions', 'comments', 'shares', 'views', 'appearance', 'total'];
+const CENTER_COLUMN_IDS = ['platform', 'classify', 'publishDate', 'createdAt', 'tweetType', 'contentType', 'isRelated'];
+
+const thinBorder: Partial<ExcelJS.Borders> = {
+    top: { style: 'thin', color: { argb: BORDER } },
+    left: { style: 'thin', color: { argb: BORDER } },
+    bottom: { style: 'thin', color: { argb: BORDER } },
+    right: { style: 'thin', color: { argb: BORDER } },
+};
+
+const solid = (argb: string): ExcelJS.Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+
+const toNumber = (v: unknown): number => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
 };
 
 export const generateExcelFile = async (
@@ -187,74 +175,193 @@ export const generateExcelFile = async (
 ) => {
     const { sortedData, stats } = prepareExportData(data, selectedColumns, sortOrder);
     const isRTL = locale === 'ar';
-    const orderedColumns = selectedColumns;
+    const columns = selectedColumns;
+    const colCount = Math.max(columns.length, 2);
+    const font = 'Calibri';
 
-    // Create workbook and worksheet
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Analysis Data');
+    workbook.created = new Date();
+    const worksheet = workbook.addWorksheet(isRTL ? 'بيانات الرصد' : 'Analysis Data', {
+        views: [{ rightToLeft: isRTL, state: 'frozen', ySplit: 4, showGridLines: false }],
+        pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    });
 
-    // Prepare header row
-    const headerRow = orderedColumns.map(col => t(col.id));
-    worksheet.addRow(headerRow);
+    /* ----- title (row 1) + export date (row 2) + spacer (row 3) ----- */
+    worksheet.mergeCells(1, 1, 1, colCount);
+    const title = worksheet.getCell(1, 1);
+    title.value = isRTL ? 'تقرير رصد منصات التواصل الاجتماعي' : 'Social Media Monitoring Report';
+    title.font = { name: font, size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+    title.fill = solid(BRAND);
+    title.alignment = { horizontal: 'center', vertical: 'middle' };
+    worksheet.getRow(1).height = 34;
 
-    // Add data rows
+    worksheet.mergeCells(2, 1, 2, colCount);
+    const sub = worksheet.getCell(2, 1);
+    const exportedAt = new Intl.DateTimeFormat(isRTL ? 'ar-EG-u-nu-latn' : 'en-GB', {
+        dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh',
+    }).format(new Date());
+    sub.value = `${isRTL ? 'تاريخ التصدير' : 'Exported'}: ${exportedAt}   •   ${isRTL ? 'عدد المنشورات' : 'Posts'}: ${sortedData.length.toLocaleString('en-US')}`;
+    sub.font = { name: font, size: 11, italic: true, color: { argb: BRAND } };
+    sub.fill = solid(BRAND_LIGHT);
+    sub.alignment = { horizontal: 'center', vertical: 'middle' };
+    worksheet.getRow(2).height = 22;
+    worksheet.getRow(3).height = 8;
+
+    /* ----- header (row 4) ----- */
+    const HEADER_ROW = 4;
+    const header = worksheet.getRow(HEADER_ROW);
+    columns.forEach((col, i) => {
+        const cell = header.getCell(i + 1);
+        cell.value = t(col.id);
+        cell.font = { name: font, size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = solid(BRAND);
+        cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        cell.border = { ...thinBorder, bottom: { style: 'medium', color: { argb: ACCENT } } };
+    });
+    header.height = 30;
+
+    /* ----- data rows ----- */
     sortedData.forEach((item, rowIndex) => {
-        const row = orderedColumns.map(col => getCellValue(item, col.id, t));
-        const addedRow = worksheet.addRow(row);
-        
-        // Add hyperlinks for URL columns
-        orderedColumns.forEach((col, colIndex) => {
-            if (col.id === 'url') {
-                const cell = addedRow.getCell(colIndex + 1);
-                const url = getCellValue(item, col.id, t);
-                if (typeof url === 'string') {
-                    cell.value = { text: url, hyperlink: url };
+        const row = worksheet.getRow(HEADER_ROW + 1 + rowIndex);
+        const striped = rowIndex % 2 === 1;
+        columns.forEach((col, i) => {
+            const cell = row.getCell(i + 1);
+            const raw = getCellValue(item, col.id, t);
+            const isNumber = NUMBER_COLUMN_IDS.includes(col.id);
+
+            cell.font = { name: font, size: 11 };
+            cell.border = thinBorder;
+            if (striped) cell.fill = solid(ZEBRA);
+
+            if (isNumber) {
+                cell.value = toNumber(raw);
+                cell.numFmt = NUMBER_FORMAT;
+                cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                if (col.id === 'total') {
+                    cell.font = { name: font, size: 11, bold: true, color: { argb: BRAND } };
+                    cell.fill = solid(BRAND_LIGHT);
                 }
+            } else if (col.id === 'url' && typeof raw === 'string' && raw) {
+                cell.value = { text: raw, hyperlink: raw };
+                cell.font = { name: font, size: 11, color: { argb: 'FF1D4ED8' }, underline: true };
+                cell.alignment = { horizontal: isRTL ? 'right' : 'left', vertical: 'middle', wrapText: true };
+            } else {
+                cell.value = raw;
+                cell.alignment = {
+                    horizontal: CENTER_COLUMN_IDS.includes(col.id) ? 'center' : (isRTL ? 'right' : 'left'),
+                    vertical: 'middle',
+                    wrapText: col.id === 'analysis',
+                };
             }
         });
+        row.height = 22;
     });
 
-
-    // Add 5 empty rows
-    for (let i = 0; i < 5; i++) {
-        worksheet.addRow([]);
+    const lastDataRow = HEADER_ROW + sortedData.length;
+    if (columns.length > 0) {
+        worksheet.autoFilter = {
+            from: { row: HEADER_ROW, column: 1 },
+            to: { row: Math.max(lastDataRow, HEADER_ROW), column: columns.length },
+        };
     }
 
-    // Add statistics table (with swapped columns for Arabic)
-    // في الوضع العربي: [القيمة, الإحصائية]، في الإنجليزي: [الإحصائية, القيمة]
-    const statsStartRow = worksheet.rowCount + 1;
+    /* ----- totals row under the numeric columns ----- */
+    const hasNumbers = columns.some(c => NUMBER_COLUMN_IDS.includes(c.id));
+    let afterTable = lastDataRow;
+    if (hasNumbers && sortedData.length > 0) {
+        const totalsRow = worksheet.getRow(lastDataRow + 1);
+        const totals: Record<string, number> = {
+            reactions: stats.totalReactions,
+            comments: stats.totalComments,
+            shares: stats.totalShares,
+            views: stats.totalViews,
+            appearance: stats.totalAppearance,
+            total: stats.totalStatistics,
+        };
+        const firstNumIdx = columns.findIndex(c => NUMBER_COLUMN_IDS.includes(c.id));
+        columns.forEach((col, i) => {
+            const cell = totalsRow.getCell(i + 1);
+            cell.fill = solid(ACCENT);
+            cell.border = { ...thinBorder, top: { style: 'medium', color: { argb: BRAND } } };
+            cell.font = { name: font, size: 12, bold: true, color: { argb: 'FF1F2937' } };
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (NUMBER_COLUMN_IDS.includes(col.id)) {
+                cell.value = toNumber(totals[col.id]);
+                cell.numFmt = NUMBER_FORMAT;
+            } else if (i === Math.max(0, firstNumIdx - 1)) {
+                cell.value = isRTL ? 'الإجمالي' : 'Total';
+            }
+        });
+        totalsRow.height = 26;
+        afterTable = lastDataRow + 1;
+    }
+
+    /* ----- summary box ----- */
+    const summaryTop = afterTable + 3;
+    worksheet.mergeCells(summaryTop, 1, summaryTop, 2);
+    const summaryTitle = worksheet.getCell(summaryTop, 1);
+    summaryTitle.value = isRTL ? 'ملخص الإحصائيات' : 'Statistics Summary';
+    summaryTitle.font = { name: font, size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    summaryTitle.fill = solid(BRAND);
+    summaryTitle.alignment = { horizontal: 'center', vertical: 'middle' };
+    worksheet.getRow(summaryTop).height = 28;
+
+    const statsHeaderRow = worksheet.getRow(summaryTop + 1);
+    [t('statistic'), t('value')].forEach((text, i) => {
+        const cell = statsHeaderRow.getCell(i + 1);
+        cell.value = text;
+        cell.font = { name: font, size: 11, bold: true, color: { argb: BRAND } };
+        cell.fill = solid(BRAND_LIGHT);
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = thinBorder;
+    });
+    statsHeaderRow.height = 22;
+
     const statsData = createStatsData(stats, selectedColumns, t, locale);
-    const statsHeader = locale === 'ar' ? [t('statistic'), t('value')] : [t('value'), t('statistic')];
-    worksheet.addRow(statsHeader);
-    statsData.forEach(row => {
-        const dataRow = locale === 'ar'
-            ? [row[t('statistic')], row[t('value')]]
-            : [row[t('value')], row[t('statistic')]];
-        worksheet.addRow(dataRow);
+    statsData.forEach((s, i) => {
+        const row = worksheet.getRow(summaryTop + 2 + i);
+        const label = row.getCell(1);
+        const value = row.getCell(2);
+        const v = s[t('value')];
+
+        label.value = s[t('statistic')];
+        label.font = { name: font, size: 11, bold: true };
+        label.alignment = { horizontal: isRTL ? 'right' : 'left', vertical: 'middle', indent: 1 };
+
+        if (typeof v === 'number') {
+            value.value = v;
+            value.numFmt = NUMBER_FORMAT;
+            value.font = { name: font, size: 12, bold: true, color: { argb: BRAND } };
+        } else {
+            value.value = v;
+            value.font = { name: font, size: 10, italic: true, color: { argb: 'FF9CA3AF' } };
+        }
+        value.alignment = { horizontal: 'center', vertical: 'middle' };
+
+        [label, value].forEach(c => {
+            c.border = thinBorder;
+            if (i % 2 === 1) c.fill = solid(ZEBRA);
+        });
+        row.height = 22;
     });
-    // Set stats columns widths clearly
-    if (locale === 'ar') {
-        worksheet.getColumn(orderedColumns.length + 1).width = 20; // value
-        worksheet.getColumn(orderedColumns.length + 2).width = 30; // statistic
-    } else {
-        worksheet.getColumn(orderedColumns.length + 1).width = 30; // statistic
-        worksheet.getColumn(orderedColumns.length + 2).width = 20; // value
+
+    /* ----- column widths ----- */
+    const widths = calculateColumnWidths(sortedData, selectedColumns, t, locale);
+    columns.forEach((col, i) => {
+        let w = widths[i].wch + 2;
+        if (col.id === 'analysis') w = Math.min(w, 60);
+        if (NUMBER_COLUMN_IDS.includes(col.id)) w = Math.max(w, 14);
+        // the first two columns also hold the summary box
+        if (i === 0) w = Math.max(w, 28);
+        if (i === 1) w = Math.max(w, 18);
+        worksheet.getColumn(i + 1).width = w;
+    });
+    if (columns.length < 2) {
+        worksheet.getColumn(1).width = Math.max(worksheet.getColumn(1).width ?? 0, 28);
+        worksheet.getColumn(2).width = 18;
     }
 
-    // Set column widths
-    const wscols = calculateColumnWidths(sortedData, selectedColumns, t, locale);
-    worksheet.columns = [
-        ...wscols.map(w => ({ width: w.wch })),
-        // Add stats columns widths
-        ...(locale === 'ar'
-            ? [{ width: 20 }, { width: 30 }]
-            : [{ width: 30 }, { width: 20 }])
-    ];
-
-    // Apply styles
-    applyExcelStyles(worksheet, statsStartRow - 1, statsData.length, locale, t);
-
-    // Save file
+    /* ----- save ----- */
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = window.URL.createObjectURL(blob);

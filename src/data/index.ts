@@ -269,11 +269,11 @@ export const SideBarLinks: ISideBarLinks[] = [
         permission: "forAll",
         isNew: true
     },
-    {
-        name: "liveMonitoring",
-        link: "monitor",
-        permission: "forAll",
-    },
+    // {
+    //     name: "liveMonitoring",
+    //     link: "monitor",
+    //     permission: "forAll",
+    // },
     {
         name: "addMonitor",
         link: "add",

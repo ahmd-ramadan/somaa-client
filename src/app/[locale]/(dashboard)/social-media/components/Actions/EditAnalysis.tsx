@@ -30,6 +30,7 @@ import { useSocket } from '@/hooks/useSocket';
 import { getPlatformIcon } from '../AllAnalysisTable/components/TableRow';
 import { showAddComponentsForSector } from '@/utils/authComponents';
 import { UserRoleTypes } from '@/types';
+import { fromKsaWall, toKsaWall } from '@/utils/ksaTime';
 
 interface EditAnalysisProps {
     analysis: IAnalysis;
@@ -659,8 +660,8 @@ const EditAnalysis = ({ analysis, onSave, onCancel }: EditAnalysisProps) => {
                     <input
                         type="datetime-local"
                         className="w-full rounded-md border border-primary px-3 py-1 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
-                        value={editedAnalysis.createdAt ? new Date(editedAnalysis.createdAt).toISOString().slice(0, 16) : ""}
-                        onChange={e => handleInputChange('createdAt', new Date(e.target.value).toISOString())}
+                        value={toKsaWall(editedAnalysis.createdAt)}
+                        onChange={e => { const d = fromKsaWall(e.target.value); if (d) handleInputChange('createdAt', d.toISOString()); }}
                     />
                 </div>
 
@@ -670,8 +671,8 @@ const EditAnalysis = ({ analysis, onSave, onCancel }: EditAnalysisProps) => {
                     </h3>
                     <input
                         type="datetime-local"
-                        value={editedAnalysis.publishDate ? new Date(editedAnalysis.publishDate).toISOString().slice(0, 16) : ""}
-                        onChange={(e) => handleInputChange('publishDate', e.target.value ? new Date(e.target.value) : undefined)}
+                        value={toKsaWall(editedAnalysis.publishDate)}
+                        onChange={(e) => handleInputChange('publishDate', fromKsaWall(e.target.value))}
                         className="w-full px-3 py-1 border border-primary rounded-md text-primary"
                     />
                 </div>

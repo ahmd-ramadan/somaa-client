@@ -5,18 +5,19 @@ import { useAppDispatch } from '@/lib/hooks';
 import { selectSideBarLink, setPageTitle } from '@/lib/features/layout/layoutSlice';
 import { ILoggedInUser } from '@/interfaces';
 import { useTranslations } from 'next-intl';
-import { Layers, ListChecks, Newspaper, Share2 } from 'lucide-react';
+import { Layers, ListChecks, Newspaper, Share2, Youtube } from 'lucide-react';
 import SectorsTable from './_components/SectorsTable';
 import SubAnalysisTable from './_components/SubAnalysisTable';
 import NewspapersTable from './_components/NewspapersTable';
 import SocialProfilesTable from './_components/SocialProfilesTable';
+import YoutubeChannelsTable from './_components/YoutubeChannelsTable';
 
 export type KeyName = keyof ILoggedInUser;
 
 const SettingsPage = () => {
     const dispatch = useAppDispatch();
     const t = useTranslations("SettingsPage");
-    const [activeTab, setActiveTab] = useState<'analytics' | 'sectors' | 'newspapers' | 'profiles'>('sectors');
+    const [activeTab, setActiveTab] = useState<'analytics' | 'sectors' | 'newspapers' | 'profiles' | 'youtube'>('sectors');
 
     useEffect(() => {
         dispatch(setPageTitle(t("settingsPageTitle")));
@@ -30,6 +31,7 @@ const SettingsPage = () => {
         { key: 'analytics', label: t('subAnalysisTab'), icon: ListChecks },
         { key: 'newspapers', label: t('newspapersTab'), icon: Newspaper },
         { key: 'profiles', label: t('socialProfilesTab'), icon: Share2 },
+        { key: 'youtube', label: t('youtubeChannelsTab'), icon: Youtube },
     ] as const;
 
     return (
@@ -71,6 +73,9 @@ const SettingsPage = () => {
                 )}
                 {activeTab === 'profiles' && (
                     <SocialProfilesTable />
+                )}
+                {activeTab === 'youtube' && (
+                    <YoutubeChannelsTable />
                 )}
             </div>
         </div>

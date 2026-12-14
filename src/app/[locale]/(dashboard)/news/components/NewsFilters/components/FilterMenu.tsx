@@ -5,8 +5,7 @@ import { NewsAdTypesEnum, NewsClassifyEnum, NewsGeographicalClassifyEnum, NewsPr
 import { fetchAllNews } from "@/lib/features/news/newsthunks";
 import { ChevronDown, Filter, X } from "lucide-react";
 
-import { toZonedTime, format } from 'date-fns-tz'
-const timeZone = 'Asia/Riyadh';
+import { fromKsaWall, ksaDayRange, toKsaWall } from '@/utils/ksaTime';
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
     filters,
@@ -19,8 +18,8 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
     const [searchQuery, setSearchQuery] = React.useState('');
     const [showFilterMenu, setShowFilterMenu] = React.useState(false);
     const [dateRange, setDateRange] = React.useState({
-        from: (filters?.dateRange?.start || new Date()).toISOString().slice(0, 16),
-        to: (filters?.dateRange?.end || new Date()).toISOString().slice(0, 16)
+        from: toKsaWall(filters?.dateRange?.start || ksaDayRange().start),
+        to: toKsaWall(filters?.dateRange?.end || ksaDayRange().end)
     });
 
     const menueRef = useRef<HTMLDivElement>(null)
@@ -41,23 +40,13 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         };
     }, [showFilterMenu]);
 
-    // Initialize with today's date range (12 AM to 12 PM) - Only set filters, don't fetch data
+    // Initialize with today's date range (Saudi day) - Only set filters, don't fetch data
     React.useEffect(() => {
-        const today = new Date();
-        const startOfDay = new Date(today);
-        startOfDay.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
-
-        const startInKSA = toZonedTime(startOfDay, timeZone);
-        const endInKSA = toZonedTime(endOfDay, timeZone);
-        
-        const formatDate = (date: Date) => format(date, 'yyyy-MM-dd\'T\'HH:mm', { timeZone });
-        
+        const { start: startOfDay, end: endOfDay } = ksaDayRange();
 
         setDateRange({
-            from: formatDate((filters?.dateRange?.start || startInKSA)),
-            to: formatDate(filters?.dateRange?.end || endInKSA)
+            from: toKsaWall(filters?.dateRange?.start || startOfDay),
+            to: toKsaWall(filters?.dateRange?.end || endOfDay)
         });
 
         // Only set initial filters if they don't exist
@@ -157,8 +146,10 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
 
 
     const handleDateFilterSubmit = () => {
-        const startDate = new Date(dateRange.from);
-        const endDate = new Date(dateRange.to);
+        // the inputs hold Saudi wall-clock time
+        const startDate = fromKsaWall(dateRange.from);
+        const endDate = fromKsaWall(dateRange.to);
+        if (!startDate || !endDate) return;
 
         // Validate date range
         if (startDate > endDate) {
@@ -181,8 +172,8 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         const currentEnd = filters.dateRange?.end;
         
         if (!currentStart || !currentEnd || 
-            currentStart.getTime() !== startDate.getTime() || 
-            currentEnd.getTime() !== endDate.getTime()) {
+            new Date(currentStart).getTime() !== startDate.getTime() || 
+            new Date(currentEnd).getTime() !== endDate.getTime()) {
             dispatch(fetchAllNews({
                 startDate,
                 endDate
@@ -191,16 +182,12 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
     };
 
     const clearDateFilter = () => {
-        // Reset to today's date (12 AM to 12 PM)
-        const today = new Date();
-        const startOfDay = new Date(today);
-        startOfDay.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
+        // Reset to today (Saudi day)
+        const { start: startOfDay, end: endOfDay } = ksaDayRange();
 
         setDateRange({
-            from: startOfDay.toISOString().slice(0, 16),
-            to: endOfDay.toISOString().slice(0, 16)
+            from: toKsaWall(startOfDay),
+            to: toKsaWall(endOfDay)
         });
 
         const newFilters = {

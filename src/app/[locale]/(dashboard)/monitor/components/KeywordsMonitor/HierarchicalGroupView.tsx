@@ -33,6 +33,7 @@ import {
 import { getPlatformIcon, getProfileLink } from './utils';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { KSA_TZ } from '@/utils/ksaTime';
 
 interface HierarchicalGroupViewProps {
   results: IMonitorResult[];
@@ -311,7 +312,8 @@ export default function HierarchicalGroupView({
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      timeZone: KSA_TZ
     });
   };
 

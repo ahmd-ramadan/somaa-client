@@ -53,7 +53,7 @@ const GroupHeader: React.FC<GroupHeaderProps> = ({
     const groupKey = getGroupingKey(group.key, level);
 
     return (
-        <tr className={`${getBackgroundColor(level)} border-l-4 ${getBorderColor(level)}`}>
+        <tr className={`${getBackgroundColor(level)} border-l-4 hover:cursor-pointer ${getBorderColor(level)}`} onClick={() => toggleGroup(group.key)}>
             <td colSpan={16} className="px-2 py-1 text-xs font-medium">
                 <div className="flex items-center gap-2" style={{ paddingLeft: `${currentIndentation}px` }}>
                     {/* Visual connector for nested levels */}
@@ -75,7 +75,10 @@ const GroupHeader: React.FC<GroupHeaderProps> = ({
 
                     {(hasChildren || hasItems) && !isNoGrouping && (
                         <button
-                            onClick={() => toggleGroup(group.key)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleGroup(group.key)
+                            }}
                             className="p-1 hover:bg-gray-200 rounded-md transition-colors"
                         >
                             {isCollapsed ? (

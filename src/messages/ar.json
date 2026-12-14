@@ -93,7 +93,7 @@
     },
     "ActivationAccountPage": {
         "successH": "تم تفعيل الحساب بنجاح",
-        "failedH":  "كودالتفعيل غير صالح أو منتهي الصلاحية",
+        "failedH": "كودالتفعيل غير صالح أو منتهي الصلاحية",
         "successBtn": "تسجيل الدخول",
         "failedBtn": "الصفحة الرئيسة"
     },
@@ -109,7 +109,7 @@
         "signInWithGoogle": "المواصلة بأستخدام Google",
         "loginFailled": "لقد فشل تسجيل الدخول "
     },
-    "ForgetPasswordPage": { 
+    "ForgetPasswordPage": {
         "forgetPass": "نسيت كلمة المرور ؟",
         "emailLabel": "البريد الألكتروني",
         "submitBtn": "إرسال",
@@ -119,7 +119,7 @@
         "emailH": "لقد أرسلنا رسالة عبر",
         "homePage": "الصفحة الرئيسية"
     },
-    "ResetPasswordPage": { 
+    "ResetPasswordPage": {
         "resetPass": "إعادة تعيين كلمة المرور",
         "submitBtn": "تحديث",
         "submitBtnLoad": "تحديث ...",
@@ -134,7 +134,7 @@
     "AuthForms": {
         "signUpHiMsg": "مرحباً بك",
         "signUpFormMsg": "برجاء ملئ كافة البيانات المطلوبة لإتمام التسجيل بنجاح",
-        "signUpAgreeMsg" : "أريد تلقي رسائل بريد إلكتروني حول الأحداث وتحديثات المنتج وإعلانات الشركة",
+        "signUpAgreeMsg": "أريد تلقي رسائل بريد إلكتروني حول الأحداث وتحديثات المنتج وإعلانات الشركة",
         "signUpOurMsg": "من خلال إنشاء حساب، فإنك توافق على لدينا",
         "signUpOurMsgLink1": "الشروط والأحكام",
         "signUpOurMsgLink2": "سياسة الخصوصية",
@@ -168,7 +168,7 @@
         "matches": "يجب أن تتطابق كلمات المرور",
         "default": "قيمة غير صالحة لـ {field}",
         "passMatches2": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتحتوي على حرف واحد ورقم واحد وحرف خاص واحد على الأقل (@$!%*?&).",
-        "passMatches" : "يجب أن تتكون كلمة المرور من 8 أحرف علي الأقل، وتحتوي علي حروف وأرقام"
+        "passMatches": "يجب أن تتكون كلمة المرور من 8 أحرف علي الأقل، وتحتوي علي حروف وأرقام"
     },
     "Sidebar": {
         "general": "الرئيسية",
@@ -254,7 +254,18 @@
         "news": "الأخبار",
         "showBtn": "عرض",
         "cancelBtn": "إلغاء",
-        "showMore": "عرض المزيد"
+        "showMore": "عرض المزيد",
+        "youtube": {
+            "title": "البث المباشر",
+            "noChannels": "لا توجد قنوات، أضفها من الإعدادات ← قنوات يوتيوب",
+            "checking": "جاري التحقق من البث...",
+            "notLive": "القناة لا تبث مباشر الآن",
+            "openChannel": "فتح القناة على يوتيوب",
+            "live": "مباشر",
+            "retry": "إعادة المحاولة",
+            "loadFailed": "تعذر تحميل القنوات"
+        },
+        "openPost": "فتح المنشور"
     },
     "SocialMediaPage": {
         "socialMediaPageTitle": "التواصل الإجتماعي",
@@ -268,13 +279,13 @@
             "loadingData": "",
             "fetchingFromDatabase": "",
             "allAnalysis": "كل الرصد",
-            "groupOfAnalaysis":"",
+            "groupOfAnalaysis": "",
             "allSectors": "كل القطاعات",
             "allSubAnalysis": "كل التحليلات",
             "subAnalysis": "التحليلات",
             "allAddedBy": "كل الراصدين",
             "enterUrl": "أضف الرابط",
-            "url": "المصدر",
+            "url": "الرابط",
             "publisher": "الناشر",
             "statistics": "الإحصائيات",
             "sector": "القطاع",
@@ -417,7 +428,7 @@
         "AddAnalysis": {
             "totalStatistics": "إجمالي التفاعل",
             "addAnalysis": "إضافة رصد جديد",
-            "url": "المصدر",
+            "url": "الرابط",
             "publisher": "الناشر",
             "statistics": "التفاعل",
             "sector": "القطاع",
@@ -503,7 +514,7 @@
             "platform": "المنصة",
             "publisher": "الناشر",
             "sector": "القطاع",
-            "classify" :"التصنيف",
+            "classify": "التصنيف",
             "analysis": "التحليلات",
             "reactions": "الإعجابات",
             "comments": "التعليقات",
@@ -555,7 +566,7 @@
             "allSectors": "كل القطاعات",
             "allAddedBy": "كل الراصدين",
             "enterUrl": "أضف الرابط",
-            "url": "المصدر",
+            "url": "الرابط",
             "enterTitle": "أضف العنوان",
             "title": "العنوان",
             "publisher": "الناشر",
@@ -664,13 +675,13 @@
             "groupBy": "التجميع",
             "searchFilterType": "البحث في نوع التصفية",
             "searchBy": "بحث بواسطة",
-            "exportToExcel":"التصدير كشيت إكسيل",
+            "exportToExcel": "التصدير كشيت إكسيل",
             "availableColumns": "الحقول المتاحة",
             "selectedColumns": "الحقول المراد تصديرها",
             "templates": "القوالب الجاهزة",
             "newTemplateName": "إسم القالب",
             "export": "تصدير",
-            "selectTemplate":"حدد القالب",
+            "selectTemplate": "حدد القالب",
             "page": "الصفحة",
             "next": "التالي",
             "prev": "السابق",
@@ -682,14 +693,14 @@
             "fetchingFromDatabase": "",
             "noResultsFound": "",
             "editModalTitle": "تعديل الرصد",
-            "noActiveFilters":"لا توجد فلاتر نشطة",
+            "noActiveFilters": "لا توجد فلاتر نشطة",
             "newsPaperPlaceholder": "اسم الصحيفة",
             "newspaperNameRequired": "إسم الصحيفة مطلوب",
             "addNewNewspaper": "إضافة صحيفة جديدة",
             "selectOrAddNewspaper": "أضف الصحيفة"
         },
         "AddNews": {
-            "url": "المصدر",
+            "url": "الرابط",
             "title": "العنوان",
             "newspaper": "الصحيفة",
             "publisher": "الناشر",
@@ -803,7 +814,7 @@
             "cancel": "إلغاء",
             "url": "الرابط",
             "sector": "القطاع",
-            "classify" :"التصنيف",
+            "classify": "التصنيف",
             "createdAt": "التاريخ",
             "addedBy": "الراصد",
             "value": "القيمة",
@@ -822,7 +833,11 @@
         "usersPageTitle": "إدارةالمستخدمين",
         "name": "إسم المستخدم",
         "email": "البريد الإلكتروني",
-        "phone":"رقم الهاتف",
+        "phone": "رقم الهاتف",
+        "gender": "النوع",
+        "selectGender": "اختر النوع",
+        "male": "ذكر",
+        "female": "أنثى",
         "connectStatus": "حالة الإتصال",
         "online": "متصل الأن",
         "offline": "غير متصل",
@@ -845,8 +860,8 @@
         "addUserBtn": "إضافة مستخدم",
         "addUserBtnLoad": "إضافة ...",
         "addUserModalTitle": "إضافة مستخدم جديد",
-        "role": "الوظيفة",  
-        "selectRole": "اختر الوظيفة",    
+        "role": "الوظيفة",
+        "selectRole": "اختر الوظيفة",
         "manage_news": "إدارة الأخبار",
         "manage_analysis": "إدارة التواصل الإجتماعي",
         "moderator": "مشرف",
@@ -889,14 +904,14 @@
         "fname": "الأسم الأول",
         "lname": "الأسم الثاني",
         "email": "البريد الإلكتروني",
-        "phone":"رقم الهاتف",
+        "phone": "رقم الهاتف",
         "password": "كلمة المرور",
         "confirmPass": "تاكيد كلمة المرور",
         "permissions": "الصلاحيات",
         "manage_news": "إدارة الأخبار",
         "manage_analysis": "إدارة التواصل الإجتماعي",
         "submitBtn": "إضافة مدير",
-        "submitBtnLoad":"إضافة...",
+        "submitBtnLoad": "إضافة...",
         "addAdminBtn": "إضافة مدير",
         "addAdminBtnLoad": "إضافة ...",
         "addAdminModalTitle": "إضافة مدير جديد",
@@ -971,7 +986,7 @@
         },
         "publishersPageTitle": "الصحف والناشرون",
         "cancelBtn": "إلغاء",
-        "saveBtn":"حفظ",
+        "saveBtn": "حفظ",
         "SectorsPage": {
             "totalShowedSectors": "إجمالي القطاعات المعروضة",
             "addSector": "إضافة قطاع جديد",
@@ -991,7 +1006,7 @@
             "next": "التالي",
             "prev": "السابق",
             "editModalTitle": "تعديل بيانات القطاع"
-        },      
+        },
         "NewspapersPage": {
             "totalShowedNewspapers": "إجمالي الصحف المعروضة",
             "addNewspaper": "إضافة صحيفة جديدة",
@@ -1029,7 +1044,34 @@
             "next": "التالي",
             "prev": "السابق",
             "editModalTitle": "تعديل بيانات التحليل"
-        }      
+        },
+        "youtubeChannelsTab": "قنوات يوتيوب",
+        "YoutubeChannelsPage": {
+            "totalChannels": "عدد القنوات",
+            "addChannel": "إضافة قناة",
+            "channelUrl": "رابط القناة",
+            "channelUrlPlaceholder": "https://www.youtube.com/@channel",
+            "channelUrlHint": "رابط القناة أو اسمها بعد @، مثال: AlArabiya@",
+            "displayName": "اسم العرض (اختياري)",
+            "displayNamePlaceholder": "يُستخدم اسم القناة على يوتيوب إذا تُرك فارغًا",
+            "channel": "القناة",
+            "order": "الترتيب",
+            "shownOnDashboard": "تظهر في الداشبورد",
+            "addedAt": "تاريخ الإضافة",
+            "actions": "إجراءات",
+            "moveUp": "تحريك لأعلى",
+            "moveDown": "تحريك لأسفل",
+            "openOnYoutube": "فتح على يوتيوب",
+            "delete": "حذف",
+            "confirmDelete": "هل تريد حذف القناة \"{name}\"؟",
+            "cancelBtn": "إلغاء",
+            "addBtn": "إضافة",
+            "addBtnLoad": "جاري البحث عن القناة...",
+            "loading": "جاري تحميل القنوات...",
+            "noChannels": "لا توجد قنوات بعد",
+            "noChannelsHint": "أضف قنوات يوتيوب لتظهر في شريط البث المباشر بالداشبورد",
+            "failed": "فشلت العملية"
+        }
     },
     "Monitor": {
         "pageTitle": "الرصد المباشر",
@@ -1038,7 +1080,7 @@
         "urlMonitoringComingSoon": "... الرصد الرابط قيد التطوير",
         "tabs": {
             "keywords": "رصد الكلمات المفتاحية",
-            "profile": "رصد الملف الشخصي", 
+            "profile": "رصد الملف الشخصي",
             "url": "رصد الرابط"
         },
         "keywords": {
@@ -1143,7 +1185,7 @@
                 "nextUpdate": "التحديث التالي",
                 "intervals": {
                     "1h": "ساعة واحدة",
-                    "3h": "3 ساعات", 
+                    "3h": "3 ساعات",
                     "6h": "6 ساعات",
                     "12h": "12 ساعة",
                     "1d": "يوم واحد",
@@ -1219,7 +1261,7 @@
                 "author": "الناشر",
                 "otherFilters": "إخري",
                 "hasLocation": "له موقع",
-                "hasMedia":"تحتوي على وسائط",
+                "hasMedia": "تحتوي على وسائط",
                 "verifiedOnly": "موثق فقط",
                 "groupingOptions": "خيارات التجميع",
                 "groupingOrder": "ترتيب التجميع",
@@ -1262,7 +1304,6 @@
                 "reddit": "ريديت",
                 "threads": "ثريدز",
                 "google": "جوجل",
-
                 "noLocation": "لا يوجد موقع",
                 "content": "المحتوي",
                 "interactions": "التفاعل",
@@ -1275,7 +1316,6 @@
                 "viewOriginal": "عرض الأصل",
                 "viewDetails": "عرض التفاصيل",
                 "noResults": "لا توجد نتائج",
-                
                 "followers": "المتابعين",
                 "followings": "يتابع",
                 "friends": "الأصدقاء",
@@ -1366,7 +1406,7 @@
                 "exportToExcel": "التصدير كشيت إكسيل",
                 "templates": "القوالب الجاهزة",
                 "selectTemplate": "حدد القالب",
-                "newTemplateName":"إسم القالب",
+                "newTemplateName": "إسم القالب",
                 "selectedColumns": "الحقول المراد تصديرها",
                 "value": "القيمة",
                 "interactionsTotal": "التفاعل",
@@ -1392,9 +1432,7 @@
                 "threads": "ثريدز",
                 "google": "جوجل",
                 "notSelected": "غير محدد"
-
             }
-
         },
         "results": {
             "title": "نتائج الرصد",

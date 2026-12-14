@@ -19,6 +19,7 @@ interface IFormInputs {
     name: string;
     email: string;
     phone?: string;
+    gender?: '' | 'male' | 'female';
     password: string;
     confirmPassword: string;
     role: EditableRole;
@@ -29,6 +30,7 @@ interface IReqData {
     name: string;
     email: string;
     phone?: string;
+    gender?: 'male' | 'female';
     password: string;
     role: EditableRole;
     permissions: UserPermissions[];
@@ -55,6 +57,7 @@ const AddUser = () => {
         resolver: yupResolver(AddUserSchema) as any,
         defaultValues: {
             phone: '',
+            gender: '',
             permissions: [],
             role: 'user'
         }
@@ -75,6 +78,7 @@ const AddUser = () => {
             };
             if (data.role === 'super_admin') formData.permissions = [];
             if (data?.phone) formData.phone = data.phone;
+            if (data?.gender) formData.gender = data.gender;
             console.log(formData)
             const action = await dispatch(createNewUserRole({ token: token as string, data: formData }));
             const { success, message } = action.payload as any;
@@ -150,6 +154,20 @@ const AddUser = () => {
                 
                 <div className="w-full grid lg:grid-cols-2 gap-4">
                     {renderInputsSignUpForm}
+                    <div className="sm:col-span-2">
+                        <label htmlFor="gender" className="block text-sm font-medium text-gray-700">
+                            {t('gender')}
+                        </label>
+                        <select
+                            id="gender"
+                            {...register('gender')}
+                            className="mt-1 block p-2 w-full rounded-md border border-gray-300 shadow-sm focus:border-primary focus:ring-primary sm:text-sm"
+                        >
+                            <option value="">{t('selectGender')}</option>
+                            <option value="male">{t('male')}</option>
+                            <option value="female">{t('female')}</option>
+                        </select>
+                    </div>
                 </div>
                 
                 { role !== 'user' && role !== 'super_admin' && 

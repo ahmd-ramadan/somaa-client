@@ -18,6 +18,8 @@ interface IDateTimePickerProps {
     value: string;
     onChange: (value: string) => void;
     ariaLabel?: string;
+    /** Overrides the trigger button's look (the popup stays the same). */
+    triggerClassName?: string;
 }
 
 interface IParts {
@@ -50,7 +52,7 @@ const nowKSA = (): IParts => {
     return { y: n.getFullYear(), mo: n.getMonth(), d: n.getDate(), h: n.getHours(), mi: n.getMinutes() };
 };
 
-const DateTimePicker = ({ value, onChange, ariaLabel }: IDateTimePickerProps) => {
+const DateTimePicker = ({ value, onChange, ariaLabel, triggerClassName }: IDateTimePickerProps) => {
     const locale = useLocale();
     const rtl = locale === "ar";
     const L = T[rtl ? "ar" : "en"];
@@ -196,6 +198,7 @@ const DateTimePicker = ({ value, onChange, ariaLabel }: IDateTimePickerProps) =>
         <div
             ref={popRef}
             role="dialog"
+            data-datetime-picker-popover=""
             aria-label={ariaLabel}
             dir={rtl ? "rtl" : "ltr"}
             className="fixed z-[9999] w-[272px] rounded-xl border border-gray-700 bg-gray-900 p-3 text-gray-100 shadow-2xl"
@@ -309,10 +312,10 @@ const DateTimePicker = ({ value, onChange, ariaLabel }: IDateTimePickerProps) =>
                 aria-label={ariaLabel}
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                className="flex w-full items-center justify-between gap-2 rounded border border-gray-700 bg-gray-800 px-1.5 py-1 text-[11px] text-gray-200 outline-none transition hover:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                className={triggerClassName ?? "flex w-full items-center justify-between gap-2 rounded border border-gray-700 bg-gray-800 px-1.5 py-1 text-[11px] text-gray-200 outline-none transition hover:border-gray-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"}
             >
                 <span className="truncate tabular-nums" dir={rtl ? "rtl" : "ltr"}>{triggerText}</span>
-                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <CalendarDays className={`shrink-0 text-gray-400 ${triggerClassName ? "h-4 w-4" : "h-3.5 w-3.5"}`} />
             </button>
 
             {open && host && createPortal(popover, host)}

@@ -3,6 +3,7 @@ import { Column, Template, SortOrder, ExportStats, ExportData } from './types';
 import { LOCAL_STORAGE_KEY, EXCEL_STYLES, COLUMN_WIDTHS } from './constants';
 import { formatDate } from '@/utils/formatDateAndTime';
 import { IMonitorResult } from '../types';
+import { KSA_TZ } from '@/utils/ksaTime';
 
 export const getCellValue = (result: IMonitorResult, columnId: string, t: (key: string) => string, locale: string): string | number => {
     switch (columnId) {
@@ -61,7 +62,7 @@ export const getCellValue = (result: IMonitorResult, columnId: string, t: (key: 
             return (result.interactions.views || 0).toLocaleString();
             break;
         case 'publishDate':
-            return new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US');
+            return new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { timeZone: KSA_TZ });
             break;
         case 'url':
             return result.url;

@@ -88,6 +88,7 @@ export interface ISubAnalysisData {
 export interface IAnalysis extends IAnalysisModel {
     addedByData: {
         name: string;
+        gender?: 'male' | 'female';
         avatar: ICloudinaryIMage
     }
     publisherData?: IPublisherData

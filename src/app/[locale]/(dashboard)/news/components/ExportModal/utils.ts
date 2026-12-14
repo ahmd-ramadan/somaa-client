@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { formatKsaDateTime } from '@/utils/ksaTime';
 import { Column, Template, SortOrder, ExportStats, ExportData } from './types';
 import { LOCAL_STORAGE_KEY, EXCEL_STYLES, COLUMN_WIDTHS } from './constants';
 import { formatDate } from '@/utils/formatDateAndTime';
@@ -23,7 +24,7 @@ export const getCellValue = (item: INews, columnId: string, t: (key: string) => 
         case 'newspaper':
             return item.newspaper;
         case 'createdAt':
-            return new Date(item.createdAt).toLocaleString();
+            return formatKsaDateTime(item.createdAt);
         case 'addedBy':
             return item.addedByData?.name || '';
         default:

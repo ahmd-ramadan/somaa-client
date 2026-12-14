@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from "react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Clock, Gauge, Globe, Radio, Zap } from "lucide-react";
@@ -27,7 +28,7 @@ interface ITileProps {
 
 const Tile = ({ accent, icon, label, children, foot, aside, className = "" }: ITileProps) => (
     <div
-        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-gradient-to-br from-gray-800/70 to-gray-900/50 px-3 py-2 backdrop-blur-sm ${className}`}
+        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-[#0b1220]/55 backdrop-blur-[3px] px-3 py-2 ${className}`}
     >
         {/* accent edge + glow */}
         {/* <span className="absolute inset-y-2 start-0 w-[3px] rounded-full" style={{ background: accent }} /> */}
@@ -227,17 +228,28 @@ const KpiStrip = ({ insights }: { insights: IDashboardInsights }) => {
                 {top ? getPlatformName(top.platform) : "—"}
             </Tile>
 
-            {/* 5 · peak activity + sparkline */}
-            <Tile
-                accent={AMBER}
-                icon={<Clock className="h-4 w-4" />}
-                label={L.peakTime}
-                foot={peak ? <span className="tabular-nums">{peak.total.toLocaleString()} {L.items}</span> : undefined}
-                aside={<Sparkline values={spark} color={AMBER} />}
-                className="col-span-2 lg:col-span-1"
-            >
-                {peak?.label ?? "—"}
-            </Tile>
+            {/* 5 · peak activity + sparkline — opens the peak's posts on the social media page */}
+            {(() => {
+                const tile = (
+                    <Tile
+                        accent={AMBER}
+                        icon={<Clock className="h-4 w-4" />}
+                        label={L.peakTime}
+                        foot={peak ? <span className="tabular-nums">{peak.total.toLocaleString()} {L.items}</span> : undefined}
+                        aside={<Sparkline values={spark} color={AMBER} />}
+                        className={peak ? "h-full transition group-hover:border-amber-400/70 group-hover:bg-white/5" : "col-span-2 lg:col-span-1"}
+                    >
+                        {peak?.label ?? "—"}
+                    </Tile>
+                );
+                if (!peak) return tile;
+                const href = `/${locale}/social-media?publishFrom=${new Date(peak.ts).toISOString()}&publishTo=${new Date(peak.end).toISOString()}`;
+                return (
+                    <Link href={href} title={L.openPeak} className="group col-span-2 cursor-pointer lg:col-span-1">
+                        {tile}
+                    </Link>
+                );
+            })()}
         </div>
     );
 };

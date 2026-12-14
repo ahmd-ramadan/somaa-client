@@ -1,6 +1,7 @@
 import { AnalysisClassifyEnum, IAnalysis, PlatformsEnum, ContentTypesEnum } from "@/interfaces/analysis.types";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useDebounce } from "@/utils/debounce";
+import { ksaDayKey, ksaMonthKey, ksaWeekKey } from '@/utils/ksaTime';
 
 type StatisticType = 'reactions' | 'comments' | 'shares' | 'views' | 'appearance';
 
@@ -199,18 +200,17 @@ export const useAnalysisFilters = (allAnalysis: IAnalysis[], initialFilters: Fil
             if (!rawDate) {
                 key = 'No Date';
             } else {
+                // calendar days/weeks/months are Saudi ones
                 const date = new Date(rawDate);
                 switch (groupBy.dateUnit) {
                     case 'day':
-                        key = date.toISOString().split('T')[0];
+                        key = ksaDayKey(date);
                         break;
                     case 'week':
-                        const weekStart = new Date(date);
-                        weekStart.setDate(date.getDate() - date.getDay());
-                        key = weekStart.toISOString().split('T')[0];
+                        key = ksaWeekKey(date);
                         break;
                     case 'month':
-                        key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                        key = ksaMonthKey(date);
                         break;
                     default:
                         key = date.toISOString();

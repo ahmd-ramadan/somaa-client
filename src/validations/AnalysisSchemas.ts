@@ -53,8 +53,9 @@ export const addAnalysisSchema = yup.object().shape({
     ishighlighted: yup
         .boolean()
         .optional(),
+    // datetime-local string, read as Saudi time when sent
     publishDate: yup
-        .date()
+        .string()
         .optional(),
     // Manual data for platforms that can't be scraped (facebook, linkedin)
     contentBody: yup

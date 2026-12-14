@@ -1,7 +1,9 @@
 import { AlertCircle, X, ArrowUpDown, ArrowDown, ArrowUp } from "lucide-react";
 import { isEnumValue } from "../../AllNewsTable/utils/tableUtils";
 import { ActiveFiltersDisplayProps } from "../types";
+import ArrayFilterChip from "@/components/ui/ArrayFilterChip";
 import { fetchAllNews } from "@/lib/features/news/newsthunks";
+import { isKsaTodayRange, KSA_TZ, ksaDayRange } from '@/utils/ksaTime';
 
 const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
     filters,
@@ -18,18 +20,13 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
             month: 'short',
             day: 'numeric',
             hour: '2-digit',
-            minute: '2-digit'
-        }).format(date);
+            minute: '2-digit',
+            timeZone: KSA_TZ
+        }).format(new Date(date));
     };
 
-    const checkIsTodayDate = (start: Date, end: Date) => {
-        const startToday = new Date();
-        const endToday = new Date();
-        startToday.setHours(0, 0, 0, 0);
-        endToday.setHours(23, 59, 59, 999);
-
-        return (new Date(start).getTime() === new Date(startToday).getTime() && new Date(end).getTime() === new Date(endToday).getTime());
-    };
+    // "today" means the Saudi day
+    const checkIsTodayDate = (start: Date, end: Date) => isKsaTodayRange(start, end);
 
     const showDateRange = (dateRange: any) => {
         return formatDateTime(dateRange.start) + ' - ' + formatDateTime(dateRange.end);
@@ -54,27 +51,27 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                     if (Array.isArray(values) && values.length > 0) {
                         const filterType = type as keyof typeof filters;
                         return (
-                            <div key={type} className="flex items-center gap-1 bg-white px-2 py-1 rounded-full text-xs shadow-sm border border-gray-200">
-                                <span className="font-medium text-gray-700">{t(type)}:</span>
-                                <span className="text-gray-600">{values.map(v => {
-                                    return (type === 'classify' 
+                            <ArrayFilterChip
+                                key={type}
+                                label={t(type)}
+                                values={values as string[]}
+                                format={(v: string) => (type === 'classify' 
                                         || type === 'geoClassify'
                                         || type === 'pressType' 
                                         || type === 'adType') && isEnumValue(v)  
-                                    ? t(v) : v;
-                                }).join(' - ')}</span>
-                                <button 
-                                    onClick={() => {
-                                        const newFilters = { ...filters };
-                                        newFilters[filterType] = [] as any;
-                                        setFilters(newFilters);
-                                    }} 
-                                    className="text-gray-400 hover:text-red-500 transition-colors ml-1"
-                                    title={t("removeFilter")}
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
+                                    ? t(v) : v}
+                                removeTitle={t("removeFilter")}
+                                onRemoveAll={() => {
+                                    const newFilters = { ...filters };
+                                    newFilters[filterType] = [] as any;
+                                    setFilters(newFilters);
+                                }}
+                                onRemoveValue={(v: string) => {
+                                    const newFilters = { ...filters };
+                                    newFilters[filterType] = (values as string[]).filter(x => x !== v) as any;
+                                    setFilters(newFilters);
+                                }}
+                            />
                         );
                     }
                     if (type === 'dateRange' && values?.start && values?.end) {
@@ -87,14 +84,10 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                                         const newFilters = { ...filters };
 
                                         // Reset to today's data
-                                        const today = new Date();
-                                        const startOfDay = new Date(today);
-                                        startOfDay.setHours(0, 0, 0, 0);
-                                        const endOfDay = new Date(today);
-                                        endOfDay.setHours(23, 59, 59, 999);
-                                        
+                                        const { start: startOfDay, end: endOfDay } = ksaDayRange();
+
                                         newFilters.dateRange = checkIsTodayDate(values.start, values.end) ? {} : { end: endOfDay, start: startOfDay };
-                                        const query = checkIsTodayDate(values.start, values.end) ? {} : { startDate: endOfDay, endDate: startOfDay };
+                                        const query = checkIsTodayDate(values.start, values.end) ? {} : { startDate: startOfDay, endDate: endOfDay };
                                         
                                         newFilters.noDate = true;
                                         setFilters(newFilters);
@@ -138,19 +131,19 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                                         {currentSort === 'normal' && (
                                             <>
                                                 <ArrowUpDown className="w-3 h-3 text-gray-500" />
-                                                <span className="text-[10px] text-gray-600 font-medium">{t("sortNormal") || "عادي"}</span>
+                                                {/* <span className="text-[10px] text-gray-600 font-medium">{t("sortNormal") || "عادي"}</span> */}
                                             </>
                                         )}
                                         {currentSort === 'desc' && (
                                             <>
                                                 <ArrowDown className="w-3 h-3 text-primary font-bold" />
-                                                <span className="text-[10px] text-primary font-bold">{t("sortDesc") || "تنازلي"}</span>
+                                                {/* <span className="text-[10px] text-primary font-bold">{t("sortDesc") || "تنازلي"}</span> */}
                                             </>
                                         )}
                                         {currentSort === 'asc' && (
                                             <>
                                                 <ArrowUp className="w-3 h-3 text-secondary font-bold" />
-                                                <span className="text-[10px] text-secondary font-bold">{t("sortAsc") || "تصاعدي"}</span>
+                                                {/* <span className="text-[10px] text-secondary font-bold">{t("sortAsc") || "تصاعدي"}</span> */}
                                             </>
                                         )}
                                     </button>

@@ -1,5 +1,7 @@
 import React from 'react';
 import { X, AlertCircle, ArrowUpDown, ArrowDown, ArrowUp } from 'lucide-react';
+import ArrayFilterChip from '@/components/ui/ArrayFilterChip';
+import { isKsaTodayRange, KSA_TZ, ksaDayRange } from '@/utils/ksaTime';
 import { AnalysisClassifyEnum, ContentTypesEnum, TweetTypesEnum, PlatformsEnum } from "@/interfaces/analysis.types";
 import { fetchAllAnalysis } from "@/lib/features/socialMedia/analysisThunks";
 import { ActiveFiltersDisplayProps } from '../types';
@@ -19,18 +21,13 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
             month: 'short',
             day: 'numeric',
             hour: '2-digit',
-            minute: '2-digit'
-        }).format(date);
+            minute: '2-digit',
+            timeZone: KSA_TZ
+        }).format(new Date(date));
     };
 
-    const checkIsTodayDate = (start: Date, end: Date) => {
-        const s = new Date(start);
-        const e = new Date(end);
-        const today = new Date();
-        return s.toDateString() === today.toDateString() &&
-            e.toDateString() === today.toDateString() &&
-            s.getHours() === 0 && (e.getHours() === 23);
-    };
+    // "today" means the Saudi day
+    const checkIsTodayDate = (start: Date, end: Date) => isKsaTodayRange(start, end);
 
     const showDateRange = (dateRange: any) => {
         return formatDateTime(dateRange.start) + ' - ' + formatDateTime(dateRange.end);
@@ -62,27 +59,27 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                     if (Array.isArray(values) && values.length > 0) {
                         const filterType = type as keyof typeof filters;
                         return (
-                            <div key={type} className="flex items-center gap-1 bg-white px-2 py-1 rounded-full text-xs shadow-sm border border-gray-200">
-                                <span className="font-medium text-gray-700">{t(type)}:</span>
-                                <span className="text-gray-600">{values.map(v => {
-                                    return (type === 'classify' && Object.values(AnalysisClassifyEnum).includes(v as any))
+                            <ArrayFilterChip
+                                key={type}
+                                label={t(type)}
+                                values={values as string[]}
+                                format={(v: string) => (type === 'classify' && Object.values(AnalysisClassifyEnum).includes(v as any))
                                         || (type === 'contentType' && Object.values(ContentTypesEnum).includes(v as any))
                                         || (type === 'tweetType' && Object.values(TweetTypesEnum).includes(v as any))
                                         || (type === 'platform' && Object.values(PlatformsEnum).includes(v as any))
-                                        ? t(v) : v;
-                                }).join(' - ')}</span>
-                                <button
-                                    onClick={() => {
-                                        const newFilters = { ...filters };
-                                        newFilters[filterType] = [] as any;
-                                        setFilters(newFilters);
-                                    }}
-                                    className="text-gray-400 hover:text-red-500 transition-colors ml-1"
-                                    title={t("removeFilter")}
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
+                                        ? t(v) : v}
+                                removeTitle={t("removeFilter")}
+                                onRemoveAll={() => {
+                                    const newFilters = { ...filters };
+                                    newFilters[filterType] = [] as any;
+                                    setFilters(newFilters);
+                                }}
+                                onRemoveValue={(v: string) => {
+                                    const newFilters = { ...filters };
+                                    newFilters[filterType] = (values as string[]).filter(x => x !== v) as any;
+                                    setFilters(newFilters);
+                                }}
+                            />
                         );
                     }
                     if (type === 'dateRange' && values?.start && values?.end) {
@@ -121,11 +118,7 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                                         const newFilters = { ...filters };
 
                                         // Reset to today's data or remove
-                                        const today = new Date();
-                                        const startOfDay = new Date(today);
-                                        startOfDay.setHours(0, 0, 0, 0);
-                                        const endOfDay = new Date(today);
-                                        endOfDay.setHours(23, 59, 59, 999);
+                                        const { start: startOfDay, end: endOfDay } = ksaDayRange();
 
                                         const isToday = checkIsTodayDate(values.start, values.end);
                                         newFilters.publishDateRange = isToday ? undefined : { start: startOfDay, end: endOfDay };

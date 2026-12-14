@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { IMonitorResult } from './types';
 import { FileText, FileSpreadsheet, X, Check, Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { KSA_TZ } from '@/utils/ksaTime';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -136,7 +137,7 @@ export default function ExportModal({ isOpen, onClose, selectedResults, locale }
               value = (result.interactions.views || 0).toLocaleString();
               break;
             case 'publishDate':
-              value = new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US');
+              value = new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { timeZone: KSA_TZ });
               break;
             case 'url':
               value = result.url;
@@ -191,7 +192,7 @@ export default function ExportModal({ isOpen, onClose, selectedResults, locale }
       
       // Add date and count
       doc.setFontSize(12);
-      doc.text(`${t('generated')}: ${new Date().toLocaleDateString(locale === "ar" ? 'ar-SA' : 'en-US')}`, 20, 30);
+      doc.text(`${t('generated')}: ${new Date().toLocaleDateString(locale === "ar" ? 'ar-SA' : 'en-US', { timeZone: KSA_TZ })}`, 20, 30);
       doc.text(`${t('totalResults')}: ${selectedResults.length}`, 20, 40);
       
       let yPosition = 60;
@@ -266,7 +267,7 @@ export default function ExportModal({ isOpen, onClose, selectedResults, locale }
               value = (result.interactions.views || 0).toLocaleString();
               break;
             case 'publishDate':
-              value = new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US');
+              value = new Date(result.publishAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { timeZone: KSA_TZ });
               break;
             case 'url':
               value = result.url;

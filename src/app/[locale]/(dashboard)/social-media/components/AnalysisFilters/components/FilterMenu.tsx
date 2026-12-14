@@ -4,9 +4,9 @@ import { AnalysisClassifyEnum, ContentTypesEnum, TweetTypesEnum } from "@/interf
 import { useAppDispatch } from "@/lib/hooks";
 import { fetchAllAnalysis } from "@/lib/features/socialMedia/analysisThunks";
 import { FilterMenuProps } from '../types';
+import DateTimePicker from '@/app/[locale]/(dashboard)/dashboard/components/sections/DateTimePicker';
 
-import { toZonedTime, format } from 'date-fns-tz'
-const timeZone = 'Asia/Riyadh';
+import { fromKsaWall, ksaDayRange, toKsaWall } from '@/utils/ksaTime';
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
     filters,
@@ -19,19 +19,22 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
     const [searchQuery, setSearchQuery] = React.useState('');
     const [showFilterMenu, setShowFilterMenu] = React.useState(false);
     const [dateRange, setDateRange] = React.useState({
-        from: (filters?.dateRange?.start ? new Date(filters.dateRange.start).toISOString().slice(0, 16) : ''),
-        to: (filters?.dateRange?.end ? new Date(filters.dateRange.end).toISOString().slice(0, 16) : '')
+        from: toKsaWall(filters?.dateRange?.start),
+        to: toKsaWall(filters?.dateRange?.end)
     });
     const [publishDateRange, setPublishDateRange] = React.useState({
-        from: (filters?.publishDateRange?.start ? new Date(filters.publishDateRange.start).toISOString().slice(0, 16) : ''),
-        to: (filters?.publishDateRange?.end ? new Date(filters.publishDateRange.end).toISOString().slice(0, 16) : '')
+        from: toKsaWall(filters?.publishDateRange?.start),
+        to: toKsaWall(filters?.publishDateRange?.end)
     });
 
     const menueRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (menueRef.current && !menueRef.current.contains(event.target as Node)) {
+            const target = event.target as Element;
+            // the date picker's popup is portaled outside the menu; clicks in it must not close the menu
+            if (target.closest?.('[data-datetime-picker-popover]')) return;
+            if (menueRef.current && !menueRef.current.contains(target)) {
                 setShowFilterMenu(false);
             }
         };
@@ -45,28 +48,18 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         };
     }, [showFilterMenu]);
 
-    // Initialize with today's date range (12 AM to 12 PM) - Only set filters, don't fetch data
+    // Initialize with today's date range (Saudi day) - Only set filters, don't fetch data
     React.useEffect(() => {
-        const today = new Date();
-        const startOfDay = new Date(today);
-        startOfDay.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
-
-        const startInKSA = toZonedTime(startOfDay, timeZone);
-        const endInKSA = toZonedTime(endOfDay, timeZone);
-
-        const formatDate = (date: Date) => format(date, 'yyyy-MM-dd\'T\'HH:mm', { timeZone });
-
+        const { start: startOfDay, end: endOfDay } = ksaDayRange();
 
         setDateRange({
-            from: formatDate((filters?.dateRange?.start || startInKSA)),
-            to: formatDate(filters?.dateRange?.end || endInKSA)
+            from: toKsaWall(filters?.dateRange?.start || startOfDay),
+            to: toKsaWall(filters?.dateRange?.end || endOfDay)
         });
 
         setPublishDateRange({
-            from: formatDate((filters?.publishDateRange?.start || startInKSA)),
-            to: formatDate(filters?.publishDateRange?.end || endInKSA)
+            from: toKsaWall(filters?.publishDateRange?.start || startOfDay),
+            to: toKsaWall(filters?.publishDateRange?.end || endOfDay)
         });
 
         // Only set initial publishDateRange filter if no date filter was explicitly set and not noDate
@@ -190,17 +183,10 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
 
 
     const handleDateFilterSubmit = () => {
-        const startDate = new Date(dateRange.from);
-        const endDate = new Date(dateRange.to);
-
-        const startInKSA = toZonedTime(startDate, timeZone);
-        const endInKSA = toZonedTime(endDate, timeZone);
-
-        const formatDate = (date: Date) => format(date, 'yyyy-MM-dd\'T\'HH:mm', { timeZone });
-        setDateRange({
-            from: formatDate(startDate),
-            to: formatDate(endDate)
-        });
+        // the inputs hold Saudi wall-clock time
+        const startDate = fromKsaWall(dateRange.from);
+        const endDate = fromKsaWall(dateRange.to);
+        if (!startDate || !endDate) return;
 
         // Validate date range
         if (startDate > endDate) {
@@ -208,12 +194,11 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
             return;
         }
 
-
         const newFilters = {
             ...filters,
             dateRange: {
-                start: startInKSA,
-                end: endInKSA
+                start: startDate,
+                end: endDate
             }
         };
         setFilters(newFilters);
@@ -224,11 +209,11 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         const currentEnd = filters.dateRange?.end;
 
         if (!currentStart || !currentEnd ||
-            currentStart.getTime() !== startDate.getTime() ||
-            currentEnd.getTime() !== endDate.getTime()) {
+            new Date(currentStart).getTime() !== startDate.getTime() ||
+            new Date(currentEnd).getTime() !== endDate.getTime()) {
             dispatch(fetchAllAnalysis({
-                startDate: startInKSA,
-                endDate: endInKSA,
+                startDate,
+                endDate,
                 publishStartDate: filters.publishDateRange?.start,
                 publishEndDate: filters.publishDateRange?.end
             }));
@@ -254,18 +239,10 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
     };
 
     const handlePublishDateFilterSubmit = () => {
-        if (!publishDateRange.from || !publishDateRange.to) return;
-        const startDate = new Date(publishDateRange.from);
-        const endDate = new Date(publishDateRange.to);
-
-        const startInKSA = toZonedTime(startDate, timeZone);
-        const endInKSA = toZonedTime(endDate, timeZone);
-
-        const formatDate = (date: Date) => format(date, 'yyyy-MM-dd\'T\'HH:mm', { timeZone });
-        setPublishDateRange({
-            from: formatDate(startDate),
-            to: formatDate(endDate)
-        });
+        // the inputs hold Saudi wall-clock time
+        const startDate = fromKsaWall(publishDateRange.from);
+        const endDate = fromKsaWall(publishDateRange.to);
+        if (!startDate || !endDate) return;
 
         if (startDate > endDate) {
             alert(t("invalidDateRange"));
@@ -275,8 +252,8 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         const newFilters = {
             ...filters,
             publishDateRange: {
-                start: startInKSA,
-                end: endInKSA
+                start: startDate,
+                end: endDate
             }
         };
         setFilters(newFilters);
@@ -285,26 +262,17 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
         dispatch(fetchAllAnalysis({
             startDate: filters.dateRange?.start,
             endDate: filters.dateRange?.end,
-            publishStartDate: startInKSA,
-            publishEndDate: endInKSA
+            publishStartDate: startDate,
+            publishEndDate: endDate
         }));
     };
 
     const clearPublishDateFilter = () => {
-        const today = new Date();
-        const startOfDay = new Date(today);
-        startOfDay.setHours(0, 0, 0, 0);
-        const endOfDay = new Date(today);
-        endOfDay.setHours(23, 59, 59, 999);
-
-        const startInKSA = toZonedTime(startOfDay, timeZone);
-        const endInKSA = toZonedTime(endOfDay, timeZone);
-
-        const formatDate = (date: Date) => format(date, 'yyyy-MM-dd\'T\'HH:mm', { timeZone });
+        const { start: startOfDay, end: endOfDay } = ksaDayRange();
 
         setPublishDateRange({
-            from: formatDate(startInKSA),
-            to: formatDate(endInKSA)
+            from: toKsaWall(startOfDay),
+            to: toKsaWall(endOfDay)
         });
 
         const newFilters = {
@@ -400,24 +368,22 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("from")} *
                                     </label>
-                                    <input
-                                        type="datetime-local"
+                                    <DateTimePicker
                                         value={dateRange.from}
-                                        onChange={(e) => setDateRange({ ...dateRange, from: e.target.value })}
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none bg-gray-50"
-                                        required
+                                        onChange={(v) => setDateRange((prev) => ({ ...prev, from: v }))}
+                                        ariaLabel={t("from")}
+                                        triggerClassName="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-700 outline-none transition hover:border-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("to")} *
                                     </label>
-                                    <input
-                                        type="datetime-local"
+                                    <DateTimePicker
                                         value={dateRange.to}
-                                        onChange={(e) => setDateRange({ ...dateRange, to: e.target.value })}
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none bg-gray-50"
-                                        required
+                                        onChange={(v) => setDateRange((prev) => ({ ...prev, to: v }))}
+                                        ariaLabel={t("to")}
+                                        triggerClassName="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-700 outline-none transition hover:border-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
                                 <div className="flex gap-2">
@@ -442,24 +408,22 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("from")} *
                                     </label>
-                                    <input
-                                        type="datetime-local"
+                                    <DateTimePicker
                                         value={publishDateRange.from}
-                                        onChange={(e) => setPublishDateRange({ ...publishDateRange, from: e.target.value })}
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none bg-gray-50"
-                                        required
+                                        onChange={(v) => setPublishDateRange((prev) => ({ ...prev, from: v }))}
+                                        ariaLabel={t("from")}
+                                        triggerClassName="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-700 outline-none transition hover:border-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("to")} *
                                     </label>
-                                    <input
-                                        type="datetime-local"
+                                    <DateTimePicker
                                         value={publishDateRange.to}
-                                        onChange={(e) => setPublishDateRange({ ...publishDateRange, to: e.target.value })}
-                                        className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none bg-gray-50"
-                                        required
+                                        onChange={(v) => setPublishDateRange((prev) => ({ ...prev, to: v }))}
+                                        ariaLabel={t("to")}
+                                        triggerClassName="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-300 bg-gray-50 p-2 text-sm text-gray-700 outline-none transition hover:border-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
                                 <div className="flex gap-2">
