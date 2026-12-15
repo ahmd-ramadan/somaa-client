@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Layers, ChevronDown, ArrowUpDown, ArrowDown, ArrowUp } from 'lucide-react';
 import { GroupingMenuProps } from '../types';
+import { GroupingKey } from '../../AllAnalysisTable/types';
 
 const GroupingMenu: React.FC<GroupingMenuProps> = ({
     groupings,
@@ -27,7 +28,7 @@ const GroupingMenu: React.FC<GroupingMenuProps> = ({
         };
     }, [showGroupingMenu]);
 
-    const groupingOptions = [
+    const groupingOptions: { key: GroupingKey; label: string }[] = [
         { key: 'sector', label: t("sector") },
         { key: 'subAnalysis', label: t("subAnalysis") },
         { key: 'classify', label: t("classify") },

@@ -71,43 +71,6 @@ export const getConnectorColor = (level: number): string => {
     }
 };
 
-// Helper function to get grouping type label
-export const getGroupingTypeLabel = (groupKey: string, level: number, t: (key: string) => string): string => {
-    const currentLevel = groupKey.split('/').at(level) || groupKey;
-
-    if (currentLevel.startsWith('sector-')) return t("sector");
-    if (currentLevel.startsWith('addedBy-')) return t("addedBy");
-    if (currentLevel.startsWith('platform-')) return t("platform");
-    if (currentLevel.startsWith('publisher-')) return t("publisher");
-    if (currentLevel.startsWith('subAnalysis-')) return t("subAnalysis");
-    if (currentLevel.startsWith('classify-')) return t("classify");
-    if (currentLevel.startsWith('contentType-')) return t("contentType");
-    if (currentLevel.startsWith('tweetType-')) return t("tweetType");
-    if (currentLevel.startsWith('isRelated-')) return t("isRelated");
-    if (currentLevel.startsWith('publishDate-')) return t("publishDate");
-    if (currentLevel.startsWith('monitoringDate-')) return t("monitoringDate");
-    return t("group");
-};
-
-// Helper function to get grouping key for level
-export const getGroupingKey = (groupKey: string, level: number): string => {
-    const currentLevel = groupKey.split('/').at(level) || groupKey;
-
-    if (currentLevel.startsWith('sector-')) return "sector";
-    if (currentLevel.startsWith('addedBy-')) return "addedBy";
-    if (currentLevel.startsWith('platform-')) return "platform";
-    if (currentLevel.startsWith('publisher-')) return "publisher";
-    if (currentLevel.startsWith('subAnalysis-')) return "subAnalysis";
-    if (currentLevel.startsWith('classify-')) return "classify";
-    if (currentLevel.startsWith('contentType-')) return "contentType";
-    if (currentLevel.startsWith('tweetType-')) return "tweetType";
-    if (currentLevel.startsWith('isRelated-')) return "isRelated";
-    if (currentLevel.startsWith('publishDate-')) return "publishDate";
-    if (currentLevel.startsWith('monitoringDate-')) return "monitoringDate";
-    return "";
-
-};
-
 // Helper function to calculate indentation
 export const getIndentation = (level: number): number => {
     const baseIndentation = 8; // Base indentation in pixels

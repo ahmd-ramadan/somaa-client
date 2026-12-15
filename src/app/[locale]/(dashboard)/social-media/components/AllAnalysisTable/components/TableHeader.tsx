@@ -22,6 +22,7 @@ interface TableHeaderProps {
     groupedAnalysis: any[];
     sortOrder: 'none' | 'asc' | 'desc';
     toggleSortOrder: () => void;
+    showMonitoringDate?: boolean;
     t: (key: string) => string;
 }
 
@@ -33,6 +34,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
     groupedAnalysis,
     sortOrder,
     toggleSortOrder,
+    showMonitoringDate,
     t
 }) => {
     return (
@@ -88,7 +90,7 @@ const TableHeader: React.FC<TableHeaderProps> = ({
                     </div>
                 </th>
                 <th scope="col" className="px-2 py-1 text-start">{t("publishDate")}</th>
-                {/* <th scope="col" className="px-2 py-1 text-start">{t("createdAt")}</th> */}
+                {showMonitoringDate && <th scope="col" className="px-2 py-1 text-start">{t("monitoringDate")}</th>}
                 <th scope="col" className="px-2 py-1 text-start">{t("addedBy")}</th>
                 <th scope="col" className="px-2 py-1 text-start">{t("actions")}</th>
             </tr>

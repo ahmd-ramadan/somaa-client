@@ -11,6 +11,7 @@ interface TableBodyProps {
     selectedItems: Set<string>;
     selectedGroups: Set<string>;
     groupings?: GroupingState;
+    showMonitoringDate?: boolean;
     toggleGroupSort?: (key: string) => void;
     handleItemSelect: (itemId: string) => void;
     handleGroupSelect: (groupKey: string, items: IAnalysis[]) => void;
@@ -32,6 +33,7 @@ const TableBody: React.FC<TableBodyProps> = ({
     selectedItems,
     selectedGroups,
     groupings,
+    showMonitoringDate,
     toggleGroupSort,
     handleItemSelect,
     handleGroupSelect,
@@ -50,7 +52,7 @@ const TableBody: React.FC<TableBodyProps> = ({
     const renderNestedGroups = useMemo(() => {
         const renderGroups = (groups: GroupedAnalysisData[], level: number = 0): React.ReactNode[] => {
             return groups.map(group => {
-                const isCollapsed = collapsedGroups[group.key];
+                const isCollapsed = collapsedGroups[group.key] ?? true;
                 const hasChildren = group.children.length > 0;
                 const hasItems = group.items.length > 0;
                 const isNoGrouping = group.key === 'all-data';
@@ -91,6 +93,7 @@ const TableBody: React.FC<TableBodyProps> = ({
                                         role={role}
                                         permissions={permissions}
                                         userId={userId}
+                                        showMonitoringDate={showMonitoringDate}
                                         t={t}
                                     />
                                 ))}
@@ -104,7 +107,7 @@ const TableBody: React.FC<TableBodyProps> = ({
             });
         };
         return renderGroups;
-    }, [groupedAnalysis, collapsedGroups, selectedItems, selectedGroups, handleGroupSelect, isGroupFullySelected, isGroupPartiallySelected, toggleGroup, openDetailsModal, openDeleteModal, openViewModal, role, permissions, userId, t]);
+    }, [groupedAnalysis, showMonitoringDate, collapsedGroups, selectedItems, selectedGroups, handleGroupSelect, isGroupFullySelected, isGroupPartiallySelected, toggleGroup, openDetailsModal, openDeleteModal, openViewModal, role, permissions, userId, t]);
 
     return (
         <tbody className="bg-white divide-y divide-gray-200 text-xs">

@@ -10,9 +10,7 @@ import {
     getBorderColor,
     getTextColor,
     getConnectorColor,
-    getGroupingTypeLabel,
-    getIndentation,
-    getGroupingKey
+    getIndentation
 } from '../utils/tableUtils';
 
 interface GroupHeaderProps {
@@ -42,15 +40,15 @@ const GroupHeader: React.FC<GroupHeaderProps> = ({
     toggleGroup,
     t
 }) => {
-    const isCollapsed = collapsedGroups[group.key];
+    const isCollapsed = collapsedGroups[group.key] ?? true;
     const hasChildren = group.children.length > 0;
     const hasItems = group.items.length > 0;
     const totalItems = getTotalItemsInGroup(group);
-    const groupingType = getGroupingTypeLabel(group.key, level, t);
+    const groupKey = group.groupingKey ?? '';
+    const groupingType = t(groupKey || 'group');
     const connectorColor = getConnectorColor(level);
     const isNoGrouping = group.key === 'all-data';
     const currentIndentation = getIndentation(level);
-    const groupKey = getGroupingKey(group.key, level);
 
     return (
         <tr className={`${getBackgroundColor(level)} border-l-4 hover:cursor-pointer ${getBorderColor(level)}`} onClick={() => toggleGroup(group.key)}>

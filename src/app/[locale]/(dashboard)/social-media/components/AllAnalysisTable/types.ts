@@ -14,6 +14,8 @@ export interface GroupedAnalysisData {
     children: GroupedAnalysisData[];
     level: number;
     isCollapsed: boolean;
+    /** Which grouping produced this group, e.g. "monitoringDate" (absent when nothing is grouped). */
+    groupingKey?: string;
 }
 
 export interface AllAnalysisTableProps {}
@@ -35,7 +37,7 @@ export interface GroupingOrderMap {
     };
 }
 
-export const groupingOrderMap: GroupingOrderMap = {
+export const groupingOrderMap = {
     sector: { key: 'sector', getValue: (item: IAnalysis) => item.sectorData.name },
     addedBy: { key: 'addedBy', getValue: (item: IAnalysis) => item.addedByData?.name || 'Unknown' },
     platform: { key: 'platform', getValue: (item: IAnalysis) => item.platform },
@@ -47,4 +49,7 @@ export const groupingOrderMap: GroupingOrderMap = {
     isRelated: { key: 'isRelated', getValue: (item: IAnalysis) => item.isRelated === true ? 'internal' : 'external' },
     publishDate: { key: 'publishDate', getValue: (item: IAnalysis) => item.publishDate ? ksaDayKey(item.publishDate) : 'No Date' },
     monitoringDate: { key: 'monitoringDate', getValue: (item: IAnalysis) => item.createdAt ? ksaDayKey(item.createdAt) : 'No Date' }
-}; 
+} satisfies GroupingOrderMap;
+
+/** The groupings the table can build. Menu options use this type, so an option without an entry above fails the build. */
+export type GroupingKey = keyof typeof groupingOrderMap;

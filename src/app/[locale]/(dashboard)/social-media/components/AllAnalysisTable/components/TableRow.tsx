@@ -37,6 +37,7 @@ interface TableRowProps {
     role: UserRoleTypes;
     permissions: any;
     userId: string;
+    showMonitoringDate?: boolean;
     t: (key: string) => string;
 }
 
@@ -68,6 +69,7 @@ const TableRow: React.FC<TableRowProps> = ({
     role,
     permissions,
     userId,
+    showMonitoringDate,
     t,
 }) => {
     const locale = useLocale();
@@ -171,7 +173,7 @@ const TableRow: React.FC<TableRowProps> = ({
             <td className="px-2 py-1">{appearance.toLocaleString()}</td>
             <td className="px-2 py-1">{(reactions + comments + shares + views + appearance).toLocaleString()}</td>
             <td className="px-2 py-1 w-48 text-[8px]">{formattedPublishDate}</td>
-            {/* <td className="px-2 py-1 w-fit">{formattedDate}</td> */}
+            {showMonitoringDate && <td className="px-2 py-1 w-48 text-[8px]">{formattedDate}</td>}
             <th scope="row" className="px-2 py-1 font-medium text-gray-900">
                 <div className="flex h-full justify-start gap-1 whitespace-nowrap">
                     {addedByData?.gender === 'female' ? (

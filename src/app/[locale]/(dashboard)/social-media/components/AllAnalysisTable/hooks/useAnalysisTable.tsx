@@ -283,7 +283,8 @@ export const useAnalysisTable = () => {
                     items: children.length === 0 ? groupItems : [],
                     children: children,
                     level: level,
-                    isCollapsed: false
+                    isCollapsed: false,
+                    groupingKey: groupKeyName
                 });
             }
 
@@ -293,25 +294,13 @@ export const useAnalysisTable = () => {
         return createNestedGroups(sorted, 0, '');
     }, [getSortedAnalysis, activeGroupingKeys, activeGroupingsMap, groupings, currentPage, itemsPerPage, selectedItems]);
 
-    // Update collapsedGroups when groupedAnalysis changes
-    useEffect(() => {
-        const newGroups = { ... collapsedGroups };
-        const updateCollapsedState = (groups: GroupedAnalysisData[]) => {
-            groups.forEach(group => {
-                if (!(group.key in newGroups)) {
-                    newGroups[group.key] = true; // Start collapsed
-                }
-                updateCollapsedState(group.children);
-            });
-        };
-        updateCollapsedState(getSortedAndGroupedAnalysis);
-        setCollapsedGroups(newGroups);
-    }, [groupings]);
+    // A group missing from collapsedGroups counts as collapsed, so groups that appear later
+    // (another date range, "show more", a new post) start closed like the rest.
 
     const toggleGroup = (groupKey: string) => {
         setCollapsedGroups(prev => ({
             ...prev,
-            [groupKey]: !prev[groupKey]
+            [groupKey]: !(prev[groupKey] ?? true)
         }));
     };
 
