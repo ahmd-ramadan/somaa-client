@@ -265,6 +265,9 @@ export const useAnalysisTable = () => {
                 entries.sort((a, b) => b[1].length - a[1].length);
             } else if (sortMode === 'asc') {
                 entries.sort((a, b) => a[1].length - b[1].length);
+            } else if (groupKeyName === 'monitoringDate') {
+                // rows arrive sorted by publish date, so put the monitoring days in order (newest first)
+                entries.sort((a, b) => b[0].localeCompare(a[0]));
             }
 
             const result: GroupedAnalysisData[] = [];

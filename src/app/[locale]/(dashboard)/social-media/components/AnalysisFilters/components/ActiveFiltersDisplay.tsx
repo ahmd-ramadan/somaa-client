@@ -1,7 +1,8 @@
 import React from 'react';
 import { X, AlertCircle, ArrowUpDown, ArrowDown, ArrowUp } from 'lucide-react';
 import ArrayFilterChip from '@/components/ui/ArrayFilterChip';
-import { isKsaTodayRange, KSA_TZ, ksaDayRange } from '@/utils/ksaTime';
+import { isKsaTodayRange, KSA_TZ } from '@/utils/ksaTime';
+import { clearMonitoringRange, clearPublishRange, matchDatePreset, toDateQuery } from '../dateFilters';
 import { AnalysisClassifyEnum, ContentTypesEnum, TweetTypesEnum, PlatformsEnum } from "@/interfaces/analysis.types";
 import { fetchAllAnalysis } from "@/lib/features/socialMedia/analysisThunks";
 import { ActiveFiltersDisplayProps } from '../types';
@@ -30,7 +31,8 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
     const checkIsTodayDate = (start: Date, end: Date) => isKsaTodayRange(start, end);
 
     const showDateRange = (dateRange: any) => {
-        return formatDateTime(dateRange.start) + ' - ' + formatDateTime(dateRange.end);
+        const preset = checkIsTodayDate(dateRange.start, dateRange.end) ? 'today' : matchDatePreset(dateRange.start, dateRange.end);
+        return preset ? t(preset) : formatDateTime(dateRange.start) + ' - ' + formatDateTime(dateRange.end);
     };
 
     // Check if there are any active filters
@@ -85,20 +87,13 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                     if (type === 'dateRange' && values?.start && values?.end) {
                         return (
                             <div key="dateRange" className="flex items-center gap-1 bg-white px-2 py-1 rounded-full text-xs shadow-sm border border-gray-200">
-                                <span className="font-medium text-gray-700">{t("timeAndDate")}: </span>
+                                <span className="font-medium text-gray-700">{t("monitoringDate")}: </span>
                                 <span className="text-gray-600">{showDateRange(values)}</span>
                                 <button
                                     onClick={() => {
-                                        const newFilters = { ...filters };
-                                        newFilters.dateRange = undefined;
-
-                                        const query: any = {
-                                            publishStartDate: filters.publishDateRange?.start,
-                                            publishEndDate: filters.publishDateRange?.end,
-                                        };
-
+                                        const newFilters = clearMonitoringRange(filters);
                                         setFilters(newFilters);
-                                        dispatch(fetchAllAnalysis(query));
+                                        dispatch(fetchAllAnalysis(toDateQuery(newFilters)));
                                     }}
                                     className="text-gray-400 hover:text-red-500 transition-colors ml-1"
                                     title={t("removeDateFilter")}
@@ -111,29 +106,16 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                     if (type === 'publishDateRange' && values?.start && values?.end) {
                         return (
                             <div key="publishDateRange" className="flex items-center gap-1 bg-white px-2 py-1 rounded-full text-xs shadow-sm border border-gray-200">
-                                {!checkIsTodayDate(values.start, values.end) && <span className="font-medium text-gray-700">{t("publishDate")}: </span>}
-                                <span className="text-gray-600">{checkIsTodayDate(values.start, values.end) ? t('today') : showDateRange(values)}</span>
+                                <span className="font-medium text-gray-700">{t("publishDate")}: </span>
+                                <span className="text-gray-600">{showDateRange(values)}</span>
                                 <button
                                     onClick={() => {
-                                        const newFilters = { ...filters };
-
-                                        // Reset to today's data or remove
-                                        const { start: startOfDay, end: endOfDay } = ksaDayRange();
-
-                                        const isToday = checkIsTodayDate(values.start, values.end);
-                                        newFilters.publishDateRange = isToday ? undefined : { start: startOfDay, end: endOfDay };
-
-                                        const query: any = {
-                                            startDate: filters.dateRange?.start,
-                                            endDate: filters.dateRange?.end,
-                                        };
-                                        if (!isToday) {
-                                            query.publishStartDate = startOfDay;
-                                            query.publishEndDate = endOfDay;
-                                        }
-                                        newFilters.noDate = isToday;
+                                        // removing "today" means no publish filter; removing another range goes back to the default
+                                        const newFilters = checkIsTodayDate(values.start, values.end)
+                                            ? { ...filters, publishDateRange: undefined, noDate: true }
+                                            : { ...clearPublishRange(filters), noDate: false };
                                         setFilters(newFilters);
-                                        dispatch(fetchAllAnalysis(query));
+                                        dispatch(fetchAllAnalysis(toDateQuery(newFilters)));
                                     }}
                                     className="text-gray-400 hover:text-red-500 transition-colors ml-1"
                                     title={t("removeDateFilter")}

@@ -28,7 +28,7 @@ interface ITileProps {
 
 const Tile = ({ accent, icon, label, children, foot, aside, className = "" }: ITileProps) => (
     <div
-        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-[#0b1220]/55 backdrop-blur-[3px] px-3 py-2 ${className}`}
+        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] px-3 py-2 ${className}`}
     >
         {/* accent edge + glow */}
         {/* <span className="absolute inset-y-2 start-0 w-[3px] rounded-full" style={{ background: accent }} /> */}

@@ -28,6 +28,12 @@ export const fromKsaWall = (wall: string): Date | undefined => {
     return isValid(date) ? date : undefined;
 };
 
+/** Date → URL-safe query value. Never put a raw Date in a URL: the "+" of "GMT+0300" arrives as a space and shifts the time. */
+export const toQueryDate = (d: DateLike): string => toDate(d).toISOString();
+
+/** Last millisecond of the minute, so a range ending at 23:59 includes 23:59:30. */
+export const endOfMinute = (d: Date): Date => new Date(Math.floor(d.getTime() / 60_000) * 60_000 + 59_999);
+
 /** "yyyy-MM-dd" of the Riyadh calendar day an instant falls on. */
 export const ksaDayKey = (d: DateLike): string => {
     const date = toDate(d);

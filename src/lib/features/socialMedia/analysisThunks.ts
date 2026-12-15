@@ -1,3 +1,4 @@
+import { toQueryDate } from '@/utils/ksaTime';
 import { IAnalysis, ICreateAnalysisQuery, PlatformsEnum } from "@/interfaces/analysis.types";
 import { deleteData, getData, patchData, postData } from "@/utils/apiService";
 import { createAsyncThunk } from "@reduxjs/toolkit";
@@ -10,10 +11,10 @@ export const fetchAllAnalysis = createAsyncThunk(
         { startDate?: Date, endDate?: Date, publishStartDate?: Date, publishEndDate?: Date, matchAnyDate?: boolean, pagenationQuery?: { page?: number, size?: number }, forDashboard?: boolean }
     ) => {
         let query: any = "?"
-        if(startDate) query+= `startDate=${startDate}`;
-        if(endDate) query+= `&endDate=${endDate}`;
-        if(publishStartDate) query+= `&publishStartDate=${publishStartDate}`;
-        if(publishEndDate) query+= `&publishEndDate=${publishEndDate}`;
+        if(startDate) query+= `startDate=${toQueryDate(startDate)}`;
+        if(endDate) query+= `&endDate=${toQueryDate(endDate)}`;
+        if(publishStartDate) query+= `&publishStartDate=${toQueryDate(publishStartDate)}`;
+        if(publishEndDate) query+= `&publishEndDate=${toQueryDate(publishEndDate)}`;
         if(matchAnyDate) query+= `&matchAnyDate=true`;
         if(pagenationQuery) query+= `&page=${pagenationQuery.page}`;
         const response = await getData<IAnalysis[]>({

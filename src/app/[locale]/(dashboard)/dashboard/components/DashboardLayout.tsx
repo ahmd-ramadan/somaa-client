@@ -250,7 +250,7 @@ const DashboardLayout = () => {
                             </div>
                             <button
                                 onClick={handleToggleFullscreen}
-                                className="shrink-0 rounded-lg border border-gray-700/50 bg-[#0b1220]/55 backdrop-blur-[3px] px-2 transition hover:bg-white/10"
+                                className="shrink-0 rounded-lg border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] px-2 transition hover:bg-white/10"
                                 title={isFullscreen ? "خروج من ملء الشاشة" : "ملء الشاشة"}
                                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                             >

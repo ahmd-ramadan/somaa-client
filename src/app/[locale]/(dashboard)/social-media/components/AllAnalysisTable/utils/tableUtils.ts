@@ -85,6 +85,7 @@ export const getGroupingTypeLabel = (groupKey: string, level: number, t: (key: s
     if (currentLevel.startsWith('tweetType-')) return t("tweetType");
     if (currentLevel.startsWith('isRelated-')) return t("isRelated");
     if (currentLevel.startsWith('publishDate-')) return t("publishDate");
+    if (currentLevel.startsWith('monitoringDate-')) return t("monitoringDate");
     return t("group");
 };
 
@@ -102,6 +103,7 @@ export const getGroupingKey = (groupKey: string, level: number): string => {
     if (currentLevel.startsWith('tweetType-')) return "tweetType";
     if (currentLevel.startsWith('isRelated-')) return "isRelated";
     if (currentLevel.startsWith('publishDate-')) return "publishDate";
+    if (currentLevel.startsWith('monitoringDate-')) return "monitoringDate";
     return "";
 
 };

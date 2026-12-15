@@ -1,3 +1,4 @@
+import { toQueryDate } from '@/utils/ksaTime';
 import { ICreateNewsQuery, INews } from "@/interfaces/news.types";
 import { deleteData, getData, patchData, postData } from "@/utils/apiService";
 import { createAsyncThunk } from "@reduxjs/toolkit";
@@ -7,8 +8,8 @@ export const fetchAllNews = createAsyncThunk(
     'newsSlice/fetchNews',
     async({ startDate, endDate }: {  startDate?: Date, endDate?: Date }) => {
         let query: any = "?"
-        if(startDate) query+= `startDate=${startDate}`;
-        if(endDate) query+= `&endDate=${endDate}`;
+        if(startDate) query+= `startDate=${toQueryDate(startDate)}`;
+        if(endDate) query+= `&endDate=${toQueryDate(endDate)}`;
         const response = await getData<INews[]>({
             endpoint: `/news/${query}`,
         });

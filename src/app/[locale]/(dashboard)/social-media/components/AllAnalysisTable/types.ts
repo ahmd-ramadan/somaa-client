@@ -45,5 +45,6 @@ export const groupingOrderMap: GroupingOrderMap = {
     contentType: { key: 'contentType', getValue: (item: IAnalysis) => item.content?.type },
     tweetType: { key: 'tweetType', getValue: (item: IAnalysis) => item.tweetType },
     isRelated: { key: 'isRelated', getValue: (item: IAnalysis) => item.isRelated === true ? 'internal' : 'external' },
-    publishDate: { key: 'publishDate', getValue: (item: IAnalysis) => item.publishDate ? ksaDayKey(item.publishDate) : 'No Date' }
+    publishDate: { key: 'publishDate', getValue: (item: IAnalysis) => item.publishDate ? ksaDayKey(item.publishDate) : 'No Date' },
+    monitoringDate: { key: 'monitoringDate', getValue: (item: IAnalysis) => item.createdAt ? ksaDayKey(item.createdAt) : 'No Date' }
 }; 

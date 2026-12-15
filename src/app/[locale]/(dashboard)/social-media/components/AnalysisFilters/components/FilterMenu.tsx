@@ -6,7 +6,9 @@ import { fetchAllAnalysis } from "@/lib/features/socialMedia/analysisThunks";
 import { FilterMenuProps } from '../types';
 import DateTimePicker from '@/app/[locale]/(dashboard)/dashboard/components/sections/DateTimePicker';
 
-import { fromKsaWall, ksaDayRange, toKsaWall } from '@/utils/ksaTime';
+import { endOfMinute, fromKsaWall, ksaDayRange, toKsaWall } from '@/utils/ksaTime';
+import { applyMonitoringRange, applyPublishRange, clearMonitoringRange, clearPublishRange, DatePreset, datePresetRange, toDateQuery } from '../dateFilters';
+import DatePresets from './DatePresets';
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
     filters,
@@ -182,114 +184,64 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
     };
 
 
-    const handleDateFilterSubmit = () => {
-        // the inputs hold Saudi wall-clock time
-        const startDate = fromKsaWall(dateRange.from);
-        const endDate = fromKsaWall(dateRange.to);
-        if (!startDate || !endDate) return;
-
-        // Validate date range
-        if (startDate > endDate) {
-            alert(t("invalidDateRange"));
-            return;
-        }
-
-        const newFilters = {
-            ...filters,
-            dateRange: {
-                start: startDate,
-                end: endDate
-            }
-        };
+    const applyDateFilters = (newFilters: typeof filters) => {
         setFilters(newFilters);
-        setShowFilterMenu(false);
+        dispatch(fetchAllAnalysis(toDateQuery(newFilters)));
+    };
 
-        // Only fetch data if date range actually changed
-        const currentStart = filters.dateRange?.start;
-        const currentEnd = filters.dateRange?.end;
-
-        if (!currentStart || !currentEnd ||
-            new Date(currentStart).getTime() !== startDate.getTime() ||
-            new Date(currentEnd).getTime() !== endDate.getTime()) {
-            dispatch(fetchAllAnalysis({
-                startDate,
-                endDate,
-                publishStartDate: filters.publishDateRange?.start,
-                publishEndDate: filters.publishDateRange?.end
-            }));
+    /** Reads a pair of Saudi wall-clock inputs; alerts and returns null when the range is invalid. */
+    const readRange = ({ from, to }: { from: string; to: string }) => {
+        const start = fromKsaWall(from);
+        const end = fromKsaWall(to);
+        if (!start || !end) return null;
+        if (start > end) {
+            alert(t("invalidDateRange"));
+            return null;
         }
+        return { start, end: endOfMinute(end) };
+    };
+
+    const todayInputs = () => toInputs(ksaDayRange());
+
+    const toInputs = (range?: { start: Date; end: Date }) => ({ from: toKsaWall(range?.start), to: toKsaWall(range?.end) });
+
+    const handleMonitoringPreset = (preset: DatePreset) => {
+        const range = datePresetRange(preset);
+        setDateRange(toInputs(range));
+        applyDateFilters(applyMonitoringRange(filters, range));
+        setShowFilterMenu(false);
+    };
+
+    const handlePublishPreset = (preset: DatePreset) => {
+        const range = datePresetRange(preset);
+        setPublishDateRange(toInputs(range));
+        applyDateFilters(applyPublishRange(filters, range));
+        setShowFilterMenu(false);
+    };
+
+    // Monitoring date (createdAt)
+    const handleDateFilterSubmit = () => {
+        const range = readRange(dateRange);
+        if (!range) return;
+        applyDateFilters(applyMonitoringRange(filters, range));
+        setShowFilterMenu(false);
     };
 
     const clearDateFilter = () => {
-        setDateRange({
-            from: '',
-            to: ''
-        });
-
-        const newFilters = {
-            ...filters,
-            dateRange: undefined
-        };
-        setFilters(newFilters);
-
-        dispatch(fetchAllAnalysis({
-            publishStartDate: filters.publishDateRange?.start,
-            publishEndDate: filters.publishDateRange?.end
-        }));
+        setDateRange(todayInputs());
+        applyDateFilters(clearMonitoringRange(filters));
     };
 
     const handlePublishDateFilterSubmit = () => {
-        // the inputs hold Saudi wall-clock time
-        const startDate = fromKsaWall(publishDateRange.from);
-        const endDate = fromKsaWall(publishDateRange.to);
-        if (!startDate || !endDate) return;
-
-        if (startDate > endDate) {
-            alert(t("invalidDateRange"));
-            return;
-        }
-
-        const newFilters = {
-            ...filters,
-            publishDateRange: {
-                start: startDate,
-                end: endDate
-            }
-        };
-        setFilters(newFilters);
+        const range = readRange(publishDateRange);
+        if (!range) return;
+        applyDateFilters(applyPublishRange(filters, range));
         setShowFilterMenu(false);
-
-        dispatch(fetchAllAnalysis({
-            startDate: filters.dateRange?.start,
-            endDate: filters.dateRange?.end,
-            publishStartDate: startDate,
-            publishEndDate: endDate
-        }));
     };
 
     const clearPublishDateFilter = () => {
-        const { start: startOfDay, end: endOfDay } = ksaDayRange();
-
-        setPublishDateRange({
-            from: toKsaWall(startOfDay),
-            to: toKsaWall(endOfDay)
-        });
-
-        const newFilters = {
-            ...filters,
-            publishDateRange: {
-                start: startOfDay,
-                end: endOfDay
-            }
-        };
-        setFilters(newFilters);
-
-        dispatch(fetchAllAnalysis({
-            startDate: filters.dateRange?.start,
-            endDate: filters.dateRange?.end,
-            publishStartDate: startOfDay,
-            publishEndDate: endOfDay
-        }));
+        setPublishDateRange(todayInputs());
+        applyDateFilters(clearPublishRange(filters));
     };
 
     // Calculate active filters count
@@ -347,7 +299,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                                 className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none bg-gray-50"
                             >
                                 <option value="">{t("selectFilterType")}</option>
-                                {/* <option value="dateRange">{t("timeRange")}</option> */}
+                                <option value="dateRange">{t("monitoringDate")}</option>
                                 <option value="publishDateRange">{t("publishDate")}</option>
                                 <option value="sector">{t("sector")}</option>
                                 <option value="subAnalysis">{t("subAnalysis")}</option>
@@ -364,6 +316,12 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                         {/* Date Range Filter */}
                         {selectedFilterType === 'dateRange' ? (
                             <div className="space-y-3">
+                                <DatePresets
+                                    range={filters.dateRange}
+                                    isAllTime={!filters.dateRange && !filters.publishDateRange}
+                                    onSelect={handleMonitoringPreset}
+                                    t={t}
+                                />
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("from")} *
@@ -404,6 +362,12 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                             </div>
                         ) : selectedFilterType === 'publishDateRange' ? (
                             <div className="space-y-3">
+                                <DatePresets
+                                    range={filters.publishDateRange}
+                                    isAllTime={!filters.publishDateRange}
+                                    onSelect={handlePublishPreset}
+                                    t={t}
+                                />
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         {t("from")} *

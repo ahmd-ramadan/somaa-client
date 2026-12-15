@@ -30,7 +30,8 @@ interface MapComponentProps {
     focusRef?: RefObject<HTMLElement>;
 }
 
-const MAP_STYLE = "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=jjuqtnTn5UotbKbLcuyo";
+/** Satellite imagery (real desert, sea and land colours) with borders and place names on top. */
+const MAP_STYLE = "https://api.maptiler.com/maps/hybrid-v4/style.json?key=jjuqtnTn5UotbKbLcuyo";
 
 const SAUDI_BOUNDS: [[number, number], [number, number]] = [
     [34.4957, 16.3795], // جنوب غرب السعودية
@@ -78,6 +79,12 @@ const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
             attributionControl: false,
         });
         mapRef.current = map;
+        // the map/imagery credit is required by the provider; placeCredit keeps it out from under the cards
+        map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+        const placeCredit = (right: number, bottom: number) => {
+            const corner = mapContainer.current?.querySelector<HTMLElement>('.maplibregl-ctrl-bottom-right');
+            if (corner) Object.assign(corner.style, { right: `${right}px`, bottom: `${bottom}px` });
+        };
 
         /** Fit Saudi Arabia inside the focus slot (the gap left for it in the layout). */
         const fitToSlot = (duration: number) => {
@@ -92,6 +99,7 @@ const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
                     left: Math.max(0, slot.left - box.left) + gap,
                     right: Math.max(0, box.right - slot.right) + gap,
                 };
+                placeCredit(padding.right - gap, padding.bottom - gap);
             }
             try {
                 map.fitBounds(SAUDI_BOUNDS, { padding, duration });
