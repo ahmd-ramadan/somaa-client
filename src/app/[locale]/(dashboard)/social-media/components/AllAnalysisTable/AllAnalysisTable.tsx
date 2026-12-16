@@ -147,9 +147,8 @@ const AllAnalysisTable: React.FC<AllAnalysisTableProps> = () => {
     
     // Memoize expensive calculations
     const totalItems = React.useMemo(() => filteredAnalysis.length, [filteredAnalysis.length]);
-    // The table normally shows only the publish date; when grouping or filtering by monitoring date,
-    // show that one too, otherwise rows look like they are under the wrong day.
-    const showMonitoringDate = !!groupings.monitoringDate?.active || !!filters.dateRange;
+    // The monitoring date is always shown; the publish date joins it when grouping or filtering by it.
+    const showPublishDate = !!groupings.publishDate?.active || !!filters.publishDateRange;
     const hasData = React.useMemo(() => totalItems > 0, [totalItems]);
 
     // Image hover handlers
@@ -323,7 +322,7 @@ const AllAnalysisTable: React.FC<AllAnalysisTableProps> = () => {
                                 groupedAnalysis={groupedAnalysis}
                                 sortOrder={sortOrder}
                                 toggleSortOrder={toggleSortOrder}
-                                showMonitoringDate={showMonitoringDate}
+                                showPublishDate={showPublishDate}
                                 t={t}
                             />
                             <TableBody
@@ -332,7 +331,7 @@ const AllAnalysisTable: React.FC<AllAnalysisTableProps> = () => {
                                 selectedItems={selectedItems}
                                 selectedGroups={selectedGroups}
                                 groupings={groupings}
-                                showMonitoringDate={showMonitoringDate}
+                                showPublishDate={showPublishDate}
                                 toggleGroupSort={toggleGroupSort}
                                 handleItemSelect={handleItemSelect}
                                 handleGroupSelect={handleGroupSelect}

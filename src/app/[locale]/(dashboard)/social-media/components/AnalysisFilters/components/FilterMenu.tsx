@@ -7,7 +7,7 @@ import { FilterMenuProps } from '../types';
 import DateTimePicker from '@/app/[locale]/(dashboard)/dashboard/components/sections/DateTimePicker';
 
 import { endOfMinute, fromKsaWall, ksaDayRange, toKsaWall } from '@/utils/ksaTime';
-import { applyMonitoringRange, applyPublishRange, clearMonitoringRange, clearPublishRange, DatePreset, datePresetRange, toDateQuery } from '../dateFilters';
+import { applyMonitoringRange, applyPublishRange, clearMonitoringRange, clearPublishRange, DatePreset, datePresetRange, defaultDateFilters, isMonitoredToday, toDateQuery } from '../dateFilters';
 import DatePresets from './DatePresets';
 
 const FilterMenu: React.FC<FilterMenuProps> = ({
@@ -64,16 +64,9 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
             to: toKsaWall(filters?.publishDateRange?.end || endOfDay)
         });
 
-        // Only set initial publishDateRange filter if no date filter was explicitly set and not noDate
+        // Only set the default filter if no date filter was explicitly set and not noDate
         if (!filters.noDate && !filters.publishDateRange && !filters.dateRange) {
-            const newFilters = {
-                ...filters,
-                publishDateRange: {
-                    start: startOfDay,
-                    end: endOfDay
-                }
-            };
-            setFilters(newFilters);
+            setFilters({ ...filters, ...defaultDateFilters() });
         }
     }, []); // Only run once on mount
 
@@ -318,7 +311,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                             <div className="space-y-3">
                                 <DatePresets
                                     range={filters.dateRange}
-                                    isAllTime={!filters.dateRange && !filters.publishDateRange}
+                                    isAllTime={!filters.dateRange}
                                     onSelect={handleMonitoringPreset}
                                     t={t}
                                 />
@@ -364,7 +357,7 @@ const FilterMenu: React.FC<FilterMenuProps> = ({
                             <div className="space-y-3">
                                 <DatePresets
                                     range={filters.publishDateRange}
-                                    isAllTime={!filters.publishDateRange}
+                                    isAllTime={!filters.publishDateRange && !isMonitoredToday(filters)}
                                     onSelect={handlePublishPreset}
                                     t={t}
                                 />

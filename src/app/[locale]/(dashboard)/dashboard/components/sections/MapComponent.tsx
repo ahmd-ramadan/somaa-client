@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { getPlatformIcon } from '../../../social-media/components/AllAnalysisTable/components/TableRow';
 import { PlatformsEnum } from '@/interfaces/analysis.types';
+import type { MapStyleName } from './mapStyle';
 import XIcon from '@/components/icons/SocialMedia/X';
 import FacebookIcon from '@/components/icons/SocialMedia/Facebook';
 import YoutubeIcon from '@/components/icons/SocialMedia/Youtube';
@@ -28,10 +29,14 @@ interface MapComponentProps {
     analyses: IAnalysis[];
     /** Empty element in the layout where Saudi Arabia should sit on the background globe. */
     focusRef?: RefObject<HTMLElement>;
+    mapStyle: MapStyleName;
 }
 
-/** Satellite imagery (real desert, sea and land colours) with borders and place names on top. */
-const MAP_STYLE = "https://api.maptiler.com/maps/hybrid-v4/style.json?key=jjuqtnTn5UotbKbLcuyo";
+const MAP_STYLES: Record<MapStyleName, string> = {
+    dark: "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=jjuqtnTn5UotbKbLcuyo",
+    /** satellite imagery (real desert, sea and land colours) with borders and place names on top */
+    satellite: "https://api.maptiler.com/maps/hybrid-v4/style.json?key=jjuqtnTn5UotbKbLcuyo",
+};
 
 const SAUDI_BOUNDS: [[number, number], [number, number]] = [
     [34.4957, 16.3795], // جنوب غرب السعودية
@@ -56,12 +61,14 @@ const setLabelLanguage = (map: maplibregl.Map, lang: string) => {
     }
 };
 
-const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
+const MapComponent = ({ center, analyses, focusRef, mapStyle }: MapComponentProps) => {
     const t = useTranslations("DashboardPage")
     const locale = useLocale()
 
     const mapContainer = useRef<HTMLDivElement>(null);
     const mapRef = useRef<maplibregl.Map | null>(null);
+    /** the style the map is showing, so the switch effect skips the one it was created with */
+    const shownStyle = useRef<MapStyleName>(mapStyle);
     const [selectedAnalysis, setSelectedAnalysis] = useState<IAnalysis | null>(null);
     const markerRefs = useRef<maplibregl.Marker[]>([]);
     const [imageError, setImageError] = useState<Map<string, boolean>>(new Map());
@@ -73,12 +80,13 @@ const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
         ensureRtlPlugin();
         const map = new maplibregl.Map({
             container: mapContainer.current,
-            style: MAP_STYLE,
+            style: MAP_STYLES[mapStyle],
             center: [center[1], center[0]],
             zoom: 1.3, // start on the whole globe, then fly into Saudi Arabia
             attributionControl: false,
         });
         mapRef.current = map;
+        shownStyle.current = mapStyle;
         // the map/imagery credit is required by the provider; placeCredit keeps it out from under the cards
         map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
         const placeCredit = (right: number, bottom: number) => {
@@ -137,6 +145,14 @@ const MapComponent = ({ center, analyses, focusRef }: MapComponentProps) => {
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Switch style in place: camera and markers stay. diff:false makes 'style.load' fire again,
+    // which re-applies the globe, the Arabic labels and the atmosphere.
+    useEffect(() => {
+        if (!mapRef.current || shownStyle.current === mapStyle) return;
+        shownStyle.current = mapStyle;
+        mapRef.current.setStyle(MAP_STYLES[mapStyle], { diff: false });
+    }, [mapStyle]);
 
     useEffect(() => {
         if (!mapRef.current) return;

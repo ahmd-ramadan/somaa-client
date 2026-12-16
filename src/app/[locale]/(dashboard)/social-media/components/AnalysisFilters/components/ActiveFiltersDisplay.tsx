@@ -91,7 +91,10 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                                 <span className="text-gray-600">{showDateRange(values)}</span>
                                 <button
                                     onClick={() => {
-                                        const newFilters = clearMonitoringRange(filters);
+                                        // removing "today" means no monitoring filter; removing another range goes back to the default
+                                        const newFilters = checkIsTodayDate(values.start, values.end)
+                                            ? { ...filters, dateRange: undefined, noDate: true }
+                                            : { ...clearMonitoringRange(filters), noDate: false };
                                         setFilters(newFilters);
                                         dispatch(fetchAllAnalysis(toDateQuery(newFilters)));
                                     }}
@@ -110,10 +113,7 @@ const ActiveFiltersDisplay: React.FC<ActiveFiltersDisplayProps> = ({
                                 <span className="text-gray-600">{showDateRange(values)}</span>
                                 <button
                                     onClick={() => {
-                                        // removing "today" means no publish filter; removing another range goes back to the default
-                                        const newFilters = checkIsTodayDate(values.start, values.end)
-                                            ? { ...filters, publishDateRange: undefined, noDate: true }
-                                            : { ...clearPublishRange(filters), noDate: false };
+                                        const newFilters = clearPublishRange(filters);
                                         setFilters(newFilters);
                                         dispatch(fetchAllAnalysis(toDateQuery(newFilters)));
                                     }}

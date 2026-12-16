@@ -19,7 +19,7 @@ const ImportantAnalysisSection = ({ allAnalysis }: IImportantAnalysisSectionProp
             title={t("importantMonitoring")}
             icon={<Star className="h-4 w-4" />}
             items={important}
-            className="min-h-[240px] flex-1 transition bg-blend-color-burn bg-gradient-to-l from-primary to-secondary"
+            className="min-h-[240px] flex-1 transition bg-blend-color-burn bg-gradient-to-l from-primary to-secondary animate-pulse"
         />
     );
 };

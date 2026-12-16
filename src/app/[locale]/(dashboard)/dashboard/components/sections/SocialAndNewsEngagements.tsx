@@ -124,7 +124,7 @@ const Block = ({ accent, icon, title, sub, count, children }: IBlockProps) => {
 
     // bg-gradient-to-br from-gray-800/70 to-gray-900/50
     return (
-        <section className="relative overflow-hidden rounded-xl border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] p-2.5">
+        <section className="relative overflow-hidden rounded-xl border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] p-2.5">
             {/* <span className="absolute inset-y-2 start-0 w-[3px] rounded-full" style={{ background: accent }} /> */}
             <span
                 className="pointer-events-none absolute -end-8 -top-8 h-24 w-24 rounded-full opacity-20 blur-2xl"

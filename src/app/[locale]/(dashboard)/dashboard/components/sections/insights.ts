@@ -29,6 +29,8 @@ const LABELS = {
         netSentiment: "صافي المشاعر",
         topPlatform: "أعلى منصة",
         peakTime: "ذروة النشاط",
+        mapToSatellite: "عرض الخريطة الطبيعية",
+        mapToDark: "عرض الخريطة الداكنة",
         openPeak: "عرض رصد الذروة في صفحة التواصل الاجتماعي",
         activityOverTime: "النشاط عبر الوقت",
         platformShare: "توزيع المنصات",
@@ -45,6 +47,8 @@ const LABELS = {
         netSentiment: "Net sentiment",
         topPlatform: "Top platform",
         peakTime: "Peak activity",
+        mapToSatellite: "Show the natural map",
+        mapToDark: "Show the dark map",
         openPeak: "Show the peak's posts on the social media page",
         activityOverTime: "Activity over time",
         platformShare: "Platform share",
@@ -146,8 +150,9 @@ const MAX_BUCKETS = 120;
 /** Smallest step that keeps the number of buckets bounded (instead of truncating the axis). */
 const pickStep = (span: number) => STEPS.find((s) => span / s <= MAX_BUCKETS) ?? STEPS[STEPS.length - 1];
 
+/** Recording time, the same date the dashboard range filters by, so every loaded item lands on the chart. */
 const timeOf = (a: IAnalysis): number => {
-    const raw = a.publishDate || a.createdAt;
+    const raw = a.createdAt || a.publishDate;
     const t = raw ? new Date(raw as string).getTime() : NaN;
     return Number.isFinite(t) ? t : NaN;
 };
@@ -156,10 +161,8 @@ const timeOf = (a: IAnalysis): number => {
  * Buckets for the "activity over time" chart.
  *
  * The window is the range that was actually applied, NOT the span of the loaded
- * rows: the API matches posts published OR added inside the range, so one old
- * article added today used to stretch the axis back to its publish year. Anchoring
- * to the range also keeps the axis steady while a refresh is in flight and after
- * "show more" appends another page.
+ * rows. Anchoring to the range keeps quiet hours visible and the axis steady while a
+ * refresh is in flight.
  */
 const buildTimeline = (
     list: IAnalysis[],
@@ -174,7 +177,7 @@ const buildTimeline = (
     for (const a of list) {
         const t = timeOf(a);
         if (!Number.isFinite(t)) continue;
-        // pages overlap when new posts land between two "show more" calls
+        // safety net: never count the same post twice
         const key = a?._id ? String(a._id) : null;
         if (key) {
             if (seen.has(key)) continue;
@@ -227,7 +230,7 @@ const buildTimeline = (
 
     for (const p of pts) {
         const b = buckets.get(floorTo(p.t, step));
-        if (!b) continue; // published outside the applied range (matched only by createdAt)
+        if (!b) continue; // outside the applied range (a refresh for a new range is still in flight)
         b[p.s]++;
         b.total++;
     }

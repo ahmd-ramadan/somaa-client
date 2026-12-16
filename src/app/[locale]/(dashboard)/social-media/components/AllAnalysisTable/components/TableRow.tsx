@@ -23,7 +23,6 @@ import InstagramIcon from '@/components/icons/SocialMedia/Instagram';
 import TikTokIcon from '@/components/icons/SocialMedia/TikTok';
 import LinkedInIcon from '@/components/icons/SocialMedia/LinkedIn';
 import Modal from '@/components/ui/Modal';
-import ViewContent from '../../Actions/ViewContent';
 import WhatsAppCopyButton from '@/components/common/WhatsAppCopyButton';
 import { generateAnalysisWhatsappMessage } from '@/utils/whatsappMessage';
 
@@ -37,7 +36,7 @@ interface TableRowProps {
     role: UserRoleTypes;
     permissions: any;
     userId: string;
-    showMonitoringDate?: boolean;
+    showPublishDate?: boolean;
     t: (key: string) => string;
 }
 
@@ -69,7 +68,7 @@ const TableRow: React.FC<TableRowProps> = ({
     role,
     permissions,
     userId,
-    showMonitoringDate,
+    showPublishDate,
     t,
 }) => {
     const locale = useLocale();
@@ -111,7 +110,6 @@ const TableRow: React.FC<TableRowProps> = ({
 
     const [copied, setCopied] = useState(false);
     const [imageError, setImageError] = useState(false);
-    const [isViewContentOpen, setIsViewContentOpen] = useState<boolean>(false);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(url)
@@ -130,12 +128,14 @@ const TableRow: React.FC<TableRowProps> = ({
                 />
             </td>
             <td className="px-2 py-1 text-start">
-                <button
+                <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-secondary font-semibold underline"
-                    onClick={() => setIsViewContentOpen(true)}
                 >
                     {t(platform)}
-                </button>
+                </a>
             </td>
             <th scope="row" className="px-2 font-medium text-gray-900 whitespace-nowrap flex justify-start gap-2 items-center">
                 <div className="relative group">
@@ -172,8 +172,8 @@ const TableRow: React.FC<TableRowProps> = ({
             <td className="px-2 py-1">{views.toLocaleString()}</td>
             <td className="px-2 py-1">{appearance.toLocaleString()}</td>
             <td className="px-2 py-1">{(reactions + comments + shares + views + appearance).toLocaleString()}</td>
-            <td className="px-2 py-1 w-48 text-[8px]">{formattedPublishDate}</td>
-            {showMonitoringDate && <td className="px-2 py-1 w-48 text-[8px]">{formattedDate}</td>}
+            <td className="px-2 py-1 w-48 text-[8px]">{formattedDate}</td>
+            {showPublishDate && <td className="px-2 py-1 w-48 text-[8px]">{formattedPublishDate}</td>}
             <th scope="row" className="px-2 py-1 font-medium text-gray-900">
                 <div className="flex h-full justify-start gap-1 whitespace-nowrap">
                     {addedByData?.gender === 'female' ? (
@@ -220,11 +220,6 @@ const TableRow: React.FC<TableRowProps> = ({
                     }
                 </div>
             </td>
-
-
-            {isViewContentOpen && (
-                <ViewContent analysis={analysis} onClose={() => setIsViewContentOpen(false)} />
-            )}
         </tr>
     );
 };

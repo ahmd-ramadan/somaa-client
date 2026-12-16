@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 import { IResponseStatus } from '@/types';
 import { IAnalysis } from '@/interfaces/analysis.types';
-import { addAnalysis, deleteAnalysis, fetchAllAnalysis, updateAnalysis, updateGroupOfAnalysis } from './analysisThunks';
+import { addAnalysis, deleteAnalysis, fetchAllAnalysis, fetchDashboardAnalysis, updateAnalysis, updateGroupOfAnalysis } from './analysisThunks';
 import { ApiResponse } from '@/utils/apiService';
 import { IPagenationResponse } from '@/interfaces/general.interface';
 
@@ -11,7 +11,6 @@ interface IAnalysisState {
     allAnalysisForDashboard: IAnalysis[],
     analysis: IAnalysis,
     pagenation: IPagenationResponse,
-    dashboardPagenation: IPagenationResponse,
     datequery: {
         startDate: Date | undefined,
         endDate: Date | undefined,
@@ -19,6 +18,7 @@ interface IAnalysisState {
         publishEndDate?: Date | undefined,
     },
     allAnalysisStatus: IResponseStatus,
+    dashboardStatus: IResponseStatus,
     anslysisStatus: IResponseStatus,
     addAnalysisStatus: IResponseStatus,
     updateAnalysisStatus: IResponseStatus,
@@ -31,8 +31,8 @@ const initialState: IAnalysisState = {
     allAnalysisForDashboard: [],
     analysis: {} as IAnalysis,
     pagenation: {} as IPagenationResponse,
-    dashboardPagenation: {} as IPagenationResponse,
     allAnalysisStatus: 'idle',
+    dashboardStatus: 'idle',
     datequery: {
         startDate: undefined,
         endDate: undefined,
@@ -82,20 +82,11 @@ const analysisSlice = createSlice({
                         publishStartDate: action.meta.arg.publishStartDate || undefined,
                         publishEndDate: action.meta.arg.publishEndDate || undefined,
                     };
-                    if (action.meta.arg.forDashboard) {
-                        state.dashboardPagenation = pagenation;
-                        if (pagenation.page > 1) {
-                            state.allAnalysisForDashboard = [...state.allAnalysisForDashboard, ...data];
-                        } else {
-                            state.allAnalysisForDashboard = data; // data.map((a: any) => ({ ... a, publisher: a?.publisher || a.publisherData }));
-                        }
+                    state.pagenation = pagenation;
+                    if (pagenation.page > 1) {
+                        state.allAnalysis = [...state.allAnalysis, ...data];
                     } else {
-                        state.pagenation = pagenation;
-                        if (pagenation.page > 1) {
-                            state.allAnalysis = [...state.allAnalysis, ...data];
-                        } else {
-                            state.allAnalysis = data; // data.map((a: any) => ({ ... a, publisher: a?.publisher || a.publisherData }));
-                        }
+                        state.allAnalysis = data; // data.map((a: any) => ({ ... a, publisher: a?.publisher || a.publisherData }));
                     }
 
                 }
@@ -105,6 +96,19 @@ const analysisSlice = createSlice({
             });
 
 
+
+        // Dashboard: every analysis recorded in the applied range
+        builder
+            .addCase(fetchDashboardAnalysis.pending, (state) => {
+                state.dashboardStatus = 'loading';
+            })
+            .addCase(fetchDashboardAnalysis.fulfilled, (state, action) => {
+                state.dashboardStatus = 'succeeded';
+                state.allAnalysisForDashboard = action.payload;
+            })
+            .addCase(fetchDashboardAnalysis.rejected, (state) => {
+                state.dashboardStatus = 'failed';
+            });
 
         // Create Analysis
         builder

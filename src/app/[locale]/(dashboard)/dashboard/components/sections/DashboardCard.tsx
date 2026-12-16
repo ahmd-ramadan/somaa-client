@@ -12,7 +12,7 @@ interface IDashboardCardProps {
 const DashboardCard = ({ title, icon, meta, className = "", children }: IDashboardCardProps) => (
     // border-gray-700/50 bg-gray-900/40
     <section
-        className={`flex min-h-0 flex-col gap-2 rounded-lg border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] p-2 shadow-secondary ${className}`}
+        className={`flex min-h-0 flex-col gap-2 rounded-lg border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] p-2 shadow-secondary ${className}`}
     >
         <header className="flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-gray-100">

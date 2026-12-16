@@ -3,8 +3,8 @@ import { fromKsaWall, isKsaTodayRange, ksaDayKey, ksaDayRange, ksaWeekKey } from
 
 /*
  * Two date filters: `dateRange` = monitoring date (createdAt), `publishDateRange` = publish date.
- * Both together are ANDed. The page starts with "published today", which is only a default, so it
- * must not silently narrow a monitoring-date filter (monitored last week AND published today = nothing).
+ * Both together are ANDed. The page starts with "monitored today", which is only a default, so it
+ * must not silently narrow a publish-date filter (published last week AND monitored today = almost nothing).
  */
 
 interface Range {
@@ -45,36 +45,38 @@ export const matchDatePreset = (start: Date, end: Date): DatePreset | null => {
     }) ?? null;
 };
 
+/** What the page opens with: everything monitored today (Saudi day). */
+export const defaultDateFilters = (): FilterState => ({ dateRange: ksaDayRange() });
+
+export const isMonitoredToday = ({ dateRange }: FilterState): boolean =>
+    !!dateRange?.start && !!dateRange?.end && isKsaTodayRange(dateRange.start, dateRange.end);
+
 /** `range` undefined = monitored at any time. */
-export const applyMonitoringRange = (filters: FilterState, range?: Range): FilterState => {
-    const publish = filters.publishDateRange;
-    const isDefaultPublish = !!publish?.start && !!publish?.end && isKsaTodayRange(publish.start, publish.end);
-    return {
-        ...filters,
-        dateRange: range,
-        publishDateRange: isDefaultPublish ? undefined : publish,
-        noDate: range ? filters.noDate : true,
-    };
-};
+export const applyMonitoringRange = (filters: FilterState, range?: Range): FilterState => ({
+    ...filters,
+    dateRange: range,
+    noDate: !range,
+});
 
 /** `range` undefined = published at any time. */
 export const applyPublishRange = (filters: FilterState, range?: Range): FilterState => ({
     ...filters,
+    dateRange: isMonitoredToday(filters) ? undefined : filters.dateRange,
     publishDateRange: range,
-    noDate: !range,
+    noDate: range ? filters.noDate : true,
 });
 
-/** Back to "published today" when no other date filter is left, unless the user chose to have none. */
+/** Back to "monitored today", or to no monitoring filter while a publish range is active. */
 export const clearMonitoringRange = (filters: FilterState): FilterState => ({
     ...filters,
-    dateRange: undefined,
-    publishDateRange: filters.publishDateRange ?? (filters.noDate ? undefined : ksaDayRange()),
+    dateRange: filters.publishDateRange ? undefined : ksaDayRange(),
 });
 
-/** Back to "published today", or to no publish filter while a monitoring range is active. */
+/** Back to "monitored today" when no other date filter is left, unless the user chose to have none. */
 export const clearPublishRange = (filters: FilterState): FilterState => ({
     ...filters,
-    publishDateRange: filters.dateRange ? undefined : ksaDayRange(),
+    publishDateRange: undefined,
+    dateRange: filters.dateRange ?? (filters.noDate ? undefined : ksaDayRange()),
 });
 
 export const toDateQuery = (filters: FilterState) => ({

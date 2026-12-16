@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ksaDayRange } from '@/utils/ksaTime';
+import { defaultDateFilters, toDateQuery } from '../../AnalysisFilters/dateFilters';
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
 import { IAnalysis, PlatformsEnum, AnalysisClassifyEnum } from "@/interfaces/analysis.types";
@@ -11,7 +11,7 @@ import {
 import { ApiResponse } from '@/utils/apiService';
 import toast from "react-hot-toast";
 import { useSocket } from '@/hooks/useSocket';
-import { useAnalysisFilters } from "@/hooks/useAnalysisFilters";
+import { FilterState, useAnalysisFilters } from "@/hooks/useAnalysisFilters";
 import { GroupingState, GroupedAnalysisData, groupingOrderMap } from '../types';
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -54,23 +54,17 @@ export const useAnalysisTable = () => {
     const { isConnected, socket } = useSocket();
     const [error, setError] = useState<string | null>(null);
 
-    /** A range sent from the dashboard (e.g. the peak-activity card): ?publishFrom=ISO&publishTo=ISO */
+    /** A monitoring-date range sent from the dashboard (the peak-activity card): ?recordedFrom=ISO&recordedTo=ISO */
     const searchParams = useSearchParams();
     const linkedRange = React.useMemo(() => {
-        const from = new Date(searchParams.get('publishFrom') || '');
-        const to = new Date(searchParams.get('publishTo') || '');
+        const from = new Date(searchParams.get('recordedFrom') || '');
+        const to = new Date(searchParams.get('recordedTo') || '');
         return Number.isFinite(from.getTime()) && Number.isFinite(to.getTime()) && from <= to ? { start: from, end: to } : null;
     }, [searchParams]);
 
-    const initialFilters = React.useMemo(() => {
-        if (linkedRange) return { publishDateRange: linkedRange };
-        const { start: startOfDay, end: endOfDay } = ksaDayRange();
-        return {
-            publishDateRange: {
-                start: startOfDay,
-                end: endOfDay
-            }
-        };
+    const initialFilters = React.useMemo((): FilterState => {
+        if (linkedRange) return { dateRange: linkedRange };
+        return defaultDateFilters();
     }, []);
 
     const {
@@ -84,22 +78,18 @@ export const useAnalysisTable = () => {
     // A linked range always loads its own data: the store may still hold another range from an earlier visit.
     useEffect(() => {
         if (!linkedRange) return;
-        setFilters({ publishDateRange: linkedRange });
+        setFilters({ dateRange: linkedRange });
         dispatch(fetchAllAnalysis({
-            publishStartDate: linkedRange.start,
-            publishEndDate: linkedRange.end
+            startDate: linkedRange.start,
+            endDate: linkedRange.end
         }));
     }, [linkedRange, dispatch, setFilters]);
 
-    // Fetch data on mount - only once
+    // Fetch data on every mount, whatever allAnalysisStatus says: the dashboard shares that status, and the
+    // store may hold another range from an earlier visit while the filters start again from "monitored today".
     useEffect(() => {
-        if (allAnalysisStatus === 'idle' && !linkedRange) {
-            const { start, end } = ksaDayRange();
-
-            dispatch(fetchAllAnalysis({
-                publishStartDate: start,
-                publishEndDate: end
-            }));
+        if (!linkedRange) {
+            dispatch(fetchAllAnalysis(toDateQuery(initialFilters)));
         }
     }, []); // Remove dependencies to prevent infinite calls
 
@@ -265,8 +255,8 @@ export const useAnalysisTable = () => {
                 entries.sort((a, b) => b[1].length - a[1].length);
             } else if (sortMode === 'asc') {
                 entries.sort((a, b) => a[1].length - b[1].length);
-            } else if (groupKeyName === 'monitoringDate') {
-                // rows arrive sorted by publish date, so put the monitoring days in order (newest first)
+            } else if (groupKeyName === 'monitoringDate' || groupKeyName === 'publishDate') {
+                // row order doesn't guarantee day order (sorting by total, new posts), so list days newest first
                 entries.sort((a, b) => b[0].localeCompare(a[0]));
             }
 

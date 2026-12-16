@@ -29,7 +29,7 @@ const ClassificationSection = ({ allAnalysis, allNews }: ClassificationSectionPr
     }, [allAnalysis, allNews]);
 
     return (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] p-2">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] p-2">
             <div className="grid grid-cols-3 gap-1.5">
                 {ORDER.map(({ key, Icon }) => {
                     const color = SENTIMENT_COLOR[key];

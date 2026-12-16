@@ -3,11 +3,13 @@
 import { IAnalysis } from "@/interfaces/analysis.types"
 import dynamic from 'next/dynamic';
 import { RefObject, useEffect, useMemo, useState } from "react";
+import type { MapStyleName } from "./mapStyle";
 
 interface IMapSectionProps {
     allAnalysis: IAnalysis[]
     /** Empty element in the layout where Saudi Arabia should sit on the globe. */
     focusRef?: RefObject<HTMLElement>
+    mapStyle: MapStyleName
 }
 
 // Dynamically import the map component with no SSR
@@ -19,7 +21,7 @@ const MapWithNoSSR = dynamic(
 const SAUDI_CENTER: [number, number] = [23.8859, 45.0792];
 
 /** The globe that fills the whole dashboard background, with the monitoring markers on it. */
-const MapSection = ({ allAnalysis, focusRef }: IMapSectionProps) => {
+const MapSection = ({ allAnalysis, focusRef, mapStyle }: IMapSectionProps) => {
     const [isMounted, setIsMounted] = useState(false);
     const located = useMemo(() => allAnalysis
         .filter(a => a.location && typeof a.location.lat === 'number' && typeof a.location.lng === 'number')
@@ -36,6 +38,7 @@ const MapSection = ({ allAnalysis, focusRef }: IMapSectionProps) => {
                     center={SAUDI_CENTER}
                     analyses={located}
                     focusRef={focusRef}
+                    mapStyle={mapStyle}
                     key="dashboard-map"
                 />
             )}

@@ -96,13 +96,14 @@ const YoutubeLiveSection = () => {
                     {t("live")}
                 </span>
             )}
-            className="shrink-0"
+            className="shrink-0 lg:min-h-[210px] lg:shrink"
         >
-            {/* container query: the player stays 16:9 of the column width, but never taller than ~a quarter of the screen */}
-            <div className="flex flex-col gap-2" style={{ containerType: 'inline-size' }}>
+            {/* container query: the player stays 16:9 of the column width, at most ~a quarter of the screen,
+                and on lg+ it gives up height first, so the column fits without scrolling */}
+            <div className="flex h-full min-h-0 flex-col gap-2" style={{ containerType: 'inline-size' }}>
                 {/* ── Player window ── */}
                 <div
-                    className="relative w-full overflow-hidden rounded-md border border-gray-700/50 bg-black/60"
+                    className="relative min-h-[100px] w-full shrink overflow-hidden rounded-md border border-gray-700/50 bg-black/60"
                     style={{ height: 'clamp(110px, min(56.25cqw, 24vh), 320px)' }}
                 >
                     {loadState === 'loading' && <Centered><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></Centered>}
@@ -150,7 +151,7 @@ const YoutubeLiveSection = () => {
 
                 {/* ── Channels strip ── */}
                 {channels.length > 0 && (
-                    <div className="custom-scrollbar flex gap-2 overflow-x-auto pb-1">
+                    <div className="custom-scrollbar flex shrink-0 gap-2 overflow-x-auto pb-1">
                         {channels.map((c) => {
                             const isSelected = c._id === selectedId;
                             const isLive = live[c._id]?.isLive;

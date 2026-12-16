@@ -3,7 +3,7 @@
 import { IAnalysis } from "@/interfaces/analysis.types";
 import { INews } from "@/interfaces/news.types";
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement } from 'chart.js';
 import ClassificationSection from "./sections/ClassificationSection";
 import ImportantAnalysisSection from "./sections/ImportantAnalysisSection";
@@ -16,9 +16,11 @@ import PlatformShareChart from "./sections/PlatformShareChart";
 import TopPublishersSection from "./sections/TopPublishersSection";
 import SentimentBreakdownChart from "./sections/SentimentBreakdownChart";
 import { useDashboardInsights, useLabels } from "./sections/insights";
-import { ListTree, Maximize2, Minimize2 } from "lucide-react";
+import { CARD_ALPHA, MapStyleName, readMapStyle, saveMapStyle } from "./sections/mapStyle";
+import { ListTree, Maximize2, Minimize2, Moon, Satellite } from "lucide-react";
 import { toZonedTime, fromZonedTime, format } from 'date-fns-tz'
-import { fetchAllAnalysis } from "@/lib/features/socialMedia/analysisThunks";
+import { fetchDashboardAnalysis } from "@/lib/features/socialMedia/analysisThunks";
+import { endOfMinute } from "@/utils/ksaTime";
 import { fetchAllNews } from "@/lib/features/news/newsthunks";
 import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
@@ -40,7 +42,7 @@ ChartJS.register(
 const timeZone = 'Asia/Riyadh';
 const WALL_PATTERN = "yyyy-MM-dd'T'HH:mm";
 
-/** 0 = off. Set e.g. 60_000 to re-fetch page 1 of the APPLIED range every minute (the old socket made this "live"). */
+/** 0 = off. Set e.g. 60_000 to re-fetch the APPLIED range every minute (the old socket made this "live"). */
 const AUTO_REFRESH_MS = 0;
 
 /** How many sub-analyses the breakdown card lists: the top ones normally, a few more in fullscreen. */
@@ -90,20 +92,27 @@ const DashboardLayout = () => {
     const [startDate, setStartDate] = useState(() => getInitialDates().start);
     const [endDate, setEndDate] = useState(() => getInitialDates().end);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    // everything that depends on it renders only after mount, so reading the saved choice here cannot mismatch the server HTML
+    const [mapStyle, setMapStyle] = useState<MapStyleName>(readMapStyle);
+    const toggleMapStyle = () => {
+        const next: MapStyleName = mapStyle === 'dark' ? 'satellite' : 'dark';
+        setMapStyle(next);
+        saveMapStyle(next);
+    };
     const dashboardRef = useRef<HTMLDivElement>(null);
     /** the empty spot in the middle column where Saudi Arabia sits on the background globe */
     const mapSlotRef = useRef<HTMLDivElement>(null);
 
-    const { allAnalysisForDashboard: allAnalysis = EMPTY_ANALYSIS, dashboardPagenation: pagenation, allAnalysisStatus } =
+    const { allAnalysisForDashboard: allAnalysis = EMPTY_ANALYSIS, dashboardStatus } =
         useAppSelector((state: RootState) => state.analysis);
-    const isLoading = allAnalysisStatus === 'loading';
+    const isLoading = dashboardStatus === 'loading';
 
     // ✅ A hook is called at the top level — never inside useEffect/useState(...). It already memoizes itself.
     const insights = useDashboardInsights(allAnalysis, allNews, appliedWindow);
     const tl = insights.timeline;
     const loadedRange = tl.length ? { from: tl[0].ts, to: tl[tl.length - 1].ts } : null;
 
-    /** The range that was actually requested. "Show more" and auto-refresh use THIS, not whatever is typed in the inputs. */
+    /** The range that was actually requested. Auto-refresh uses THIS, not whatever is typed in the inputs. */
     const appliedRange = useRef<{ from: Date; to: Date } | null>(null);
     /** Lets a slow older news response be ignored when a newer Apply was clicked. */
     const newsRequestId = useRef(0);
@@ -119,7 +128,7 @@ const DashboardLayout = () => {
         return () => clearTimeout(id);
     }, [error]);
 
-    /** First page of analysis + the news for a range. Matches posts published OR added inside the range. */
+    /** Everything RECORDED (createdAt, "تاريخ الرصد") in the range: all the analysis + all the news. */
     const loadRange = useCallback((from: Date, to: Date) => {
         const reqId = ++newsRequestId.current;
 
@@ -133,20 +142,17 @@ const DashboardLayout = () => {
                     return;
                 }
                 const payload = res?.payload;
+                if (!Array.isArray(payload) && !payload?.success) {
+                    // the API helper reports a failure as { success: false }: do not show it as "0 news"
+                    setError(payload?.message || 'تعذر تحميل الأخبار');
+                    return;
+                }
                 const list = Array.isArray(payload) ? payload : payload?.data;
                 setAllNews(Array.isArray(list) ? list : []);
             })
             .catch((e: any) => reqId === newsRequestId.current && setError(e?.message || 'تعذر تحميل الأخبار'));
 
-        return dispatch(fetchAllAnalysis({
-            startDate: from,
-            endDate: to,
-            publishStartDate: from,
-            publishEndDate: to,
-            matchAnyDate: true,
-            pagenationQuery: { page: 1 },
-            forDashboard: true
-        }))
+        return dispatch(fetchDashboardAnalysis({ startDate: from, endDate: to }))
             .then((res: any) => {
                 // createAsyncThunk never rejects the promise — it resolves with a "rejected" action
                 if (res?.meta?.requestStatus === 'rejected') setError(res?.error?.message || 'تعذر تحميل البيانات');
@@ -159,7 +165,7 @@ const DashboardLayout = () => {
     const requestData = useCallback(() => {
         if (!startDate || !endDate) return;
         const from = toInstant(startDate);
-        const to = toInstant(endDate);
+        const to = endOfMinute(toInstant(endDate)); // 23:59 means up to 23:59:59.999
         if (!(from < to)) {
             setError('تاريخ البداية يجب أن يسبق تاريخ النهاية');
             return;
@@ -177,7 +183,7 @@ const DashboardLayout = () => {
         requestData();
     }, [isMounted, requestData]);
 
-    // Optional polling. NOTE: re-fetching page 1 resets any pages added with "show more".
+    // Optional polling.
     useEffect(() => {
         if (!AUTO_REFRESH_MS) return;
         const id = setInterval(() => {
@@ -201,22 +207,6 @@ const DashboardLayout = () => {
         else document.exitFullscreen();
     };
 
-    // Next page of the APPLIED range (not of unapplied input edits), appended by the reducer.
-    // Returns the dispatch promise so DateSection's spinner is real.
-    const handleShowMore = () => {
-        const r = appliedRange.current;
-        if (!r || isLoading) return;
-        return dispatch(fetchAllAnalysis({
-            startDate: r.from,
-            endDate: r.to,
-            publishStartDate: r.from,
-            publishEndDate: r.to,
-            matchAnyDate: true,
-            pagenationQuery: { page: (pagenation?.page ?? 1) + 1 },
-            forDashboard: true
-        }));
-    };
-
     return (
         <div className="backround-pattern-2">
             <div
@@ -224,7 +214,7 @@ const DashboardLayout = () => {
                 className="relative flex min-h-screen w-full flex-col gap-2 bg-[#070b14] lg:h-screen lg:overflow-hidden"
             >
                 {/* Globe background: fills the whole dashboard, behind every section */}
-                <MapSection allAnalysis={allAnalysis} focusRef={mapSlotRef} />
+                <MapSection allAnalysis={allAnalysis} focusRef={mapSlotRef} mapStyle={mapStyle} />
 
                 {error && (
                     <div
@@ -237,6 +227,8 @@ const DashboardLayout = () => {
                 )}
 
                 {isMounted && (
+                    // plain element on purpose: motion applies style changes on animation frames, not at once
+                    <div className="contents" style={{ '--card-alpha': CARD_ALPHA[mapStyle] } as CSSProperties}>
                     <motion.div
                         className="pointer-events-none relative z-10 flex min-h-0 flex-1 flex-col gap-2"
                         variants={containerVariants}
@@ -250,7 +242,7 @@ const DashboardLayout = () => {
                             </div>
                             <button
                                 onClick={handleToggleFullscreen}
-                                className="shrink-0 rounded-lg border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] px-2 transition hover:bg-white/10"
+                                className="shrink-0 rounded-lg border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] px-2 transition hover:bg-white/10"
                                 title={isFullscreen ? "خروج من ملء الشاشة" : "ملء الشاشة"}
                                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                             >
@@ -267,7 +259,6 @@ const DashboardLayout = () => {
                                     endDate={endDate}
                                     setStartDate={setStartDate}
                                     setEndDate={setEndDate}
-                                    handleShowMore={handleShowMore}
                                     callData={requestData}
                                     isLoading={isLoading}
                                     loadedCount={allAnalysis.length}
@@ -281,7 +272,18 @@ const DashboardLayout = () => {
                             <motion.div variants={itemVariants} className={`${colClass} lg:col-span-2 h-full`}>
                                 <div className="flex flex-col gap-2 lg:h-[clamp(280px,36vh,420px)] lg:shrink-0 lg:flex-row">
                                     {/* see-through slot: the globe shows Saudi Arabia here */}
-                                    <div ref={mapSlotRef} className="min-h-[300px] flex-1 lg:min-h-0" />
+                                    <div ref={mapSlotRef} className="relative min-h-[300px] flex-1 lg:min-h-0">
+                                        {/* shows the map you would switch TO */}
+                                        <button
+                                            type="button"
+                                            onClick={toggleMapStyle}
+                                            title={mapStyle === 'dark' ? L.mapToSatellite : L.mapToDark}
+                                            aria-label={mapStyle === 'dark' ? L.mapToSatellite : L.mapToDark}
+                                            className="pointer-events-auto absolute start-2 top-2 rounded-lg border border-gray-500/60 bg-[#0b1220]/80 p-2 text-white shadow-lg transition hover:border-secondary hover:bg-[#0b1220]"
+                                        >
+                                            {mapStyle === 'dark' ? <Satellite className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                                        </button>
+                                    </div>
                                     <div className="pointer-events-auto contents">
                                         <TopPublishersSection insights={insights}/>
                                     </div>
@@ -334,6 +336,7 @@ const DashboardLayout = () => {
                             </motion.div>
                         </div>
                     </motion.div>
+                    </div>
                 )}
             </div>
         </div>

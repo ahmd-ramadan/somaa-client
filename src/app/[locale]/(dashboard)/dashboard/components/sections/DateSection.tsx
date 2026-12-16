@@ -1,11 +1,8 @@
 'use client'
 
-import { useAppSelector } from "@/lib/hooks"
-import { RootState } from "@/lib/store"
-import { IterationCcw } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import Image from "next/image"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { useLabels } from "./insights"
 import DateTimePicker from "./DateTimePicker"
 import { formatDate } from "@/utils/formatDateAndTime"
@@ -16,8 +13,6 @@ export interface IDateSectionProps {
     setStartDate: (date: string) => void
     setEndDate: (date: string) => void
     callData: () => void
-    /** Return the dispatch promise so the spinner reflects the real request */
-    handleShowMore: () => void | Promise<unknown>
     isLoading?: boolean
     /** How many analyses are on screen right now */
     loadedCount?: number
@@ -31,7 +26,6 @@ const DateSection = ({
     setStartDate,
     setEndDate,
     callData,
-    handleShowMore,
     isLoading = false,
     loadedCount = 0,
     loadedRange = null,
@@ -39,33 +33,14 @@ const DateSection = ({
     const t = useTranslations("DashboardPage")
     const L = useLabels()
     const locale = useLocale()
-    const [isSpinning, setIsSpinning] = useState(false)
-    const { dashboardPagenation } = useAppSelector((state: RootState) => state.analysis) as any
-
-    // supports both store shapes (old: dashboardPagenation, new: pagenation)
-    const pg = dashboardPagenation
-    const hasMore = (pg?.totalPages ?? 0) > (pg?.page ?? 0)
 
     const dayFmt = useMemo(
         () => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }),
         [locale]
     )
 
-    const handleShowMoreClick = async () => {
-        setIsSpinning(true)
-        try {
-            await handleShowMore()
-        } catch (error) {
-            console.error(error)
-        } finally {
-            setIsSpinning(false)
-        }
-    }
-
-    const busy = isLoading || isSpinning
-
     return (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] p-2">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] p-2">
             <div className="flex items-center justify-between gap-2">
                 <div className="relative h-9 w-36">
                     <Image src="/dash-logo.png" alt="Somaa Logo" fill sizes="144px" className="object-contain" />
@@ -83,17 +58,6 @@ const DateSection = ({
                     >
                         {isLoading ? L.applying : t("updateTime")}
                     </button>
-                    {hasMore && (
-                        <button
-                            onClick={handleShowMoreClick}
-                            disabled={busy}
-                            title={t("showMore")}
-                            aria-label={t("showMore")}
-                            className="rounded p-1 text-secondary transition-colors hover:bg-gray-700/50 disabled:opacity-50"
-                        >
-                            <IterationCcw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
-                        </button>
-                    )}
                 </div>
             </div>
 

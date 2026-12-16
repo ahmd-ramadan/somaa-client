@@ -11,7 +11,7 @@ interface TableBodyProps {
     selectedItems: Set<string>;
     selectedGroups: Set<string>;
     groupings?: GroupingState;
-    showMonitoringDate?: boolean;
+    showPublishDate?: boolean;
     toggleGroupSort?: (key: string) => void;
     handleItemSelect: (itemId: string) => void;
     handleGroupSelect: (groupKey: string, items: IAnalysis[]) => void;
@@ -33,7 +33,7 @@ const TableBody: React.FC<TableBodyProps> = ({
     selectedItems,
     selectedGroups,
     groupings,
-    showMonitoringDate,
+    showPublishDate,
     toggleGroupSort,
     handleItemSelect,
     handleGroupSelect,
@@ -93,7 +93,7 @@ const TableBody: React.FC<TableBodyProps> = ({
                                         role={role}
                                         permissions={permissions}
                                         userId={userId}
-                                        showMonitoringDate={showMonitoringDate}
+                                        showPublishDate={showPublishDate}
                                         t={t}
                                     />
                                 ))}
@@ -107,7 +107,7 @@ const TableBody: React.FC<TableBodyProps> = ({
             });
         };
         return renderGroups;
-    }, [groupedAnalysis, showMonitoringDate, collapsedGroups, selectedItems, selectedGroups, handleGroupSelect, isGroupFullySelected, isGroupPartiallySelected, toggleGroup, openDetailsModal, openDeleteModal, openViewModal, role, permissions, userId, t]);
+    }, [groupedAnalysis, showPublishDate, collapsedGroups, selectedItems, selectedGroups, handleGroupSelect, isGroupFullySelected, isGroupPartiallySelected, toggleGroup, openDetailsModal, openDeleteModal, openViewModal, role, permissions, userId, t]);
 
     return (
         <tbody className="bg-white divide-y divide-gray-200 text-xs">

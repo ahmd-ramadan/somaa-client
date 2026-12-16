@@ -28,7 +28,7 @@ interface ITileProps {
 
 const Tile = ({ accent, icon, label, children, foot, aside, className = "" }: ITileProps) => (
     <div
-        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-[#0b1220]/75 backdrop-blur-[3px] px-3 py-2 ${className}`}
+        className={`relative flex min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-gray-700/50 bg-[rgba(11,18,32,var(--card-alpha,0.55))] backdrop-blur-[3px] px-3 py-2 ${className}`}
     >
         {/* accent edge + glow */}
         {/* <span className="absolute inset-y-2 start-0 w-[3px] rounded-full" style={{ background: accent }} /> */}
@@ -243,7 +243,7 @@ const KpiStrip = ({ insights }: { insights: IDashboardInsights }) => {
                     </Tile>
                 );
                 if (!peak) return tile;
-                const href = `/${locale}/social-media?publishFrom=${new Date(peak.ts).toISOString()}&publishTo=${new Date(peak.end).toISOString()}`;
+                const href = `/${locale}/social-media?recordedFrom=${new Date(peak.ts).toISOString()}&recordedTo=${new Date(peak.end).toISOString()}`;
                 return (
                     <Link href={href} title={L.openPeak} className="group col-span-2 cursor-pointer lg:col-span-1">
                         {tile}
